@@ -327,3 +327,17 @@
     to { transform:translateX(-30%) scale(2.7); }
   }
 }
+
+/* Match the garage door lift to the warehouse shutter's smooth open transition. */
+.yard-experience.yard-is-focused .yard-gate-zoom .yard-focus-photo,
+.yard-experience.yard-is-focused .yard-gate-zoom .yard-open-photo {
+  transition:opacity .8s cubic-bezier(.2,.75,.2,1) !important;
+}
+.yard-experience.yard-is-focused .yard-gate-zoom .yard-door-leaf {
+  transform:translateY(0) scaleY(1) !important;
+  transform-origin:50% 0% !important;
+  transition:transform .82s cubic-bezier(.2,.8,.2,1),filter .35s ease !important;
+}
+.yard-experience.yard-is-focused.yard-device-open .yard-gate-zoom .yard-door-leaf {
+  transform:translateY(-72%) scaleY(.32) !important;
+}

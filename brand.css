@@ -222,7 +222,7 @@ footer { background: #0e1913; }
 .yard-device-open .yard-boom-arm { transform:rotate(-68deg); }
 .yard-media-lock { background:#080c0a; }.yard-media-lock .yard-focus-photo { object-fit:cover;object-position:38% 47%;transition:transform .75s cubic-bezier(.2,.8,.2,1); }.yard-device-open .yard-media-lock .yard-focus-photo { transform:scaleY(.08) translateY(80%);transform-origin:50% 87%; }
 .yard-media-lock .yard-machine-hit { background:transparent; }
-.yard-device-open .yard-focus-media::after { content:'МЕСТО СВОБОДНО';position:absolute;z-index:2;left:50%;top:50%;padding:9px 12px;border:1px solid #70d77e80;border-radius:99px;color:#c5f2cb;background:#102219b8;font:700 10px Inter,system-ui,sans-serif;letter-spacing:.12em;transform:translate(-50%,-50%); }
+.yard-device-open .yard-media-lock::after { content:'МЕСТО СВОБОДНО';position:absolute;z-index:2;left:50%;top:50%;padding:9px 12px;border:1px solid #70d77e80;border-radius:99px;color:#c5f2cb;background:#102219b8;font:700 10px Inter,system-ui,sans-serif;letter-spacing:.12em;transform:translate(-50%,-50%); }
 .brand-hero-image figcaption {
   position: absolute;
   inset: auto auto 12px 12px;
@@ -446,9 +446,10 @@ footer { background: #0e1913; }
 .yard-gate-zoom .yard-door-leaf { filter:drop-shadow(0 6px 7px #07100aaa); }
 .yard-device-open .yard-gate-zoom .yard-focus-photo { opacity:0; }
 .yard-device-open .yard-gate-zoom .yard-open-photo { opacity:1; }
-.yard-device-open .yard-gate-zoom .yard-door-leaf { transform:translateY(-42%); }
+.yard-device-open .yard-gate-zoom .yard-door-leaf { transform:translateY(-3%) scaleY(.28); transform-origin:50% 0%; }
 .yard-gate-zoom .yard-machine-hit:hover,
 .yard-gate-zoom .yard-machine-hit:focus-visible { outline:2px solid #9ce9a6; outline-offset:-3px; background:#71d37b14; }
+.yard-device-open .yard-gate-zoom .yard-machine-hit:hover { outline:0; background:transparent; }
 .yard-gate-zoom .yard-scene-mark { left:auto; right:16px; bottom:16px; }
 .yard-gate-zoom .yard-back { z-index:7; }
 .yard-gate-zoom .yard-focus-copy { pointer-events:auto; }

@@ -172,19 +172,57 @@ footer { background: #0e1913; }
 }
 .brand-hero-image img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 61% 52%; }
 .brand-hero-image:has(.yard-experience) { overflow: visible; border: 0; background: transparent; aspect-ratio: auto; }
-.yard-experience { position: relative; overflow: hidden; isolation: isolate; aspect-ratio: 1.52; min-height: 350px; border: 1px solid var(--brand-border); border-radius: 14px; background: #b4d3c3; box-shadow: 0 22px 70px #07130d55; }
-.yard-scene { display: block; width: 100%; height: 100%; }
-.yard-hotspot { position: absolute; z-index: 2; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 2px solid #f4fff5; border-radius: 50%; color: #102219; background: var(--brand-accent); box-shadow: 0 0 0 7px #71d37b44, 0 6px 18px #07130d66; cursor: pointer; font: 800 21px/1 Inter,system-ui,sans-serif; transition: transform .2s, box-shadow .2s; }
-.yard-hotspot:hover,.yard-hotspot:focus-visible { transform: scale(1.12); box-shadow: 0 0 0 10px #71d37b55,0 8px 22px #07130d77; }
-.yard-hotspot-gate { left: 25%; top: 58%; }.yard-hotspot-boom { left: 57%; top: 69%; }.yard-hotspot-lock { left: 78%; top: 78%; }.yard-hotspot-shutter { left: 57%; top: 36%; }
-.yard-hint { position:absolute; z-index:1; left:15px; top:14px; padding:9px 12px; border:1px solid #ffffff44; border-radius:9px; color:#f5fff7; background:#102219d9; font:600 12px/1.35 Inter,system-ui,sans-serif; backdrop-filter:blur(8px); }
-.yard-detail { position:absolute; z-index:4; right:12px; bottom:12px; width:min(290px,calc(100% - 24px)); padding:16px; border:1px solid #85a58d; border-radius:12px; color:var(--brand-ink); background:#102219f2; box-shadow:0 14px 40px #06120bb3; animation:yard-in .22s ease-out; }
-.yard-detail[hidden] { display:none; }.yard-detail h3 { margin:0 28px 7px 0; font-size:19px; }.yard-detail p { margin:0 0 13px; color:var(--brand-muted); font-size:13px; line-height:1.5; }.yard-detail-actions { display:flex; gap:8px; align-items:center; }.yard-detail-actions button,.yard-detail-actions a { display:inline-flex; align-items:center; justify-content:center; min-height:36px; padding:8px 11px; border:1px solid var(--brand-border); border-radius:7px; color:var(--brand-ink); background:var(--brand-panel); font:600 12px Inter,system-ui,sans-serif; text-decoration:none; cursor:pointer; }.yard-detail-actions .yard-toggle { color:#102219; border-color:var(--brand-accent); background:var(--brand-accent); }.yard-close { position:absolute; top:9px; right:9px; width:28px; height:28px; border:0; border-radius:6px; color:white; background:#ffffff18; font-size:20px; cursor:pointer; }
-@keyframes yard-in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
-.yard-gate { transform-origin: 270px 398px; transition:transform .85s cubic-bezier(.2,.7,.1,1); }.yard-experience.is-gate-open .yard-gate { transform:perspective(600px) rotateY(-68deg); }
-.yard-boom-arm { transform-origin: 608px 448px; transition:transform .7s cubic-bezier(.2,.7,.1,1); }.yard-experience.is-boom-open .yard-boom-arm { transform:rotate(-68deg); }
-.yard-lock-arm { transform-origin: 806px 486px; transition:transform .6s ease; }.yard-experience.is-lock-open .yard-lock-arm { transform:rotate(-83deg); }
-.yard-shutter-panels { transform:translateY(0); transition:transform .8s ease; }.yard-experience.is-shutter-open .yard-shutter-panels { transform:translateY(-100px); }
+.yard-experience { position:relative; overflow:hidden; isolation:isolate; aspect-ratio:1.52; min-height:360px; border:1px solid #476451; border-radius:16px; background:#122219; box-shadow:0 24px 70px #07130d66; color:#fff; }
+.yard-overview,.yard-focus { position:absolute; inset:0; overflow:hidden; border-radius:inherit; }
+.yard-overview { opacity:1; transform:scale(1); transition:opacity .42s ease,transform .75s cubic-bezier(.2,.75,.2,1); }
+.yard-overview-photo,.yard-focus-photo { display:block; width:100%; height:100%; object-fit:cover; }
+.yard-overview-photo { object-position:61% 52%; transition:transform 1s cubic-bezier(.16,.74,.18,1),filter .45s ease; }
+.yard-overview-wash { position:absolute; inset:45% 0 0; background:linear-gradient(0deg,#07150fe8 0%,#07150f83 45%,transparent 100%); pointer-events:none; }
+.yard-overview-label { position:absolute; left:20px; bottom:18px; display:flex; align-items:center; gap:9px; color:#f5fff7; font:700 10px/1 Inter,system-ui,sans-serif; letter-spacing:.16em; }
+.yard-overview-label i,.yard-state-dot { width:7px; height:7px; flex:0 0 7px; border-radius:50%; background:#7bdf8b; box-shadow:0 0 13px #7bdf8b; }
+.yard-overview-hint { position:absolute; top:17px; right:18px; margin:0; padding:9px 12px; border:1px solid #ffffff38; border-radius:99px; color:#f6fff7; background:#102219b8; font:550 11px Inter,system-ui,sans-serif; backdrop-filter:blur(12px); }
+.yard-zone { position:absolute; z-index:2; padding:0; border:0; border-radius:6px; background:transparent; cursor:pointer; transition:background .25s,box-shadow .25s; }
+.yard-zone:hover,.yard-zone:focus-visible { background:#71d37b12; box-shadow:inset 0 0 0 1px #adf5b555,0 0 32px #71d37b26; outline:0; }
+.yard-zone-gate { left:36%;top:27%;width:51%;height:43%; }.yard-zone-boom { left:84%;top:64%;width:16%;height:35%; }.yard-zone-lock { left:70%;top:73%;width:13%;height:24%; }.yard-zone-shutter { left:25%;top:29%;width:11%;height:31%; }
+.yard-lock-in-scene { position:absolute; z-index:1; left:73.4%; top:78%; width:4.7%; height:15%; transform:perspective(100px) rotateX(-8deg); filter:drop-shadow(0 8px 7px #10181099); pointer-events:none; }
+.yard-lock-in-scene span { position:absolute; inset:0 8% 18%; border:4px solid #c7a158; border-bottom-color:transparent; border-radius:52% 52% 15% 15%; background:linear-gradient(90deg,#8c743c,#edcf7e 35%,#9b7d3e 75%,#d6b461); }
+.yard-lock-in-scene i { position:absolute; left:14%;right:14%;bottom:0;height:22%;border-radius:50%;background:linear-gradient(#222d26,#0f1712);box-shadow:0 2px 0 #9d8756; }
+.yard-lock-in-scene b { position:absolute;left:45%;top:74%;width:10%;height:8%;border-radius:50%;background:#25332a; }
+.yard-focus { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(230px,.75fr); align-items:stretch; background:var(--brand-night); opacity:1; transform:translateX(0); animation:yard-focus-in .55s cubic-bezier(.2,.8,.2,1) both; }
+.yard-focus[hidden] { display:none; }
+.yard-is-focused .yard-overview { opacity:0; transform:scale(1.08); pointer-events:none; }
+@keyframes yard-focus-in { from { opacity:0; transform:translateX(4%); } to { opacity:1; transform:none; } }
+.yard-focus-media { position:relative; min-width:0; overflow:hidden; background:#111b15; }
+.yard-focus-photo { position:absolute; inset:0; object-position:center 53%; transition:transform .9s cubic-bezier(.2,.75,.2,1),filter .6s; }
+.yard-focus-copy { position:relative; z-index:4; display:flex; flex-direction:column; justify-content:center; padding:clamp(20px,3vw,38px); border-left:1px solid #ffffff12; background:linear-gradient(150deg,#1c3526,#0d1b13 83%); }
+.yard-focus-index { margin-bottom:clamp(14px,2vw,24px); color:#a4c3a8; font:700 9px Inter,system-ui,sans-serif; letter-spacing:.15em; }.yard-focus-index span { padding-inline:5px;color:var(--brand-accent); }
+.yard-focus-copy h2 { max-width:14ch; color:#f8fff8; font-size:clamp(23px,2.7vw,36px); line-height:1.02; letter-spacing:-.055em; }
+.yard-focus-subtitle { margin:12px 0 0; color:var(--brand-accent); font-size:12px; font-weight:700; }
+.yard-focus-note { max-width:32ch; margin:14px 0 0; color:#c8d8cb; font-size:13px; line-height:1.55; }
+.yard-touch-state { display:flex; align-items:center; gap:9px; margin:clamp(18px,3vw,30px) 0 0; color:#e1eee2; font-size:11px; line-height:1.45; }
+.yard-state-dot { width:6px;height:6px;flex-basis:6px; }
+.yard-catalog-link { display:inline-flex; align-items:center; gap:13px; width:max-content; margin-top:22px; padding-bottom:6px; border-bottom:1px solid #77d18170; color:#effbf0; font-size:12px; font-weight:700; text-decoration:none; }.yard-catalog-link span { color:var(--brand-accent); font-size:17px; }
+.yard-back { position:absolute; z-index:6; top:15px;left:15px;display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid #ffffff48;border-radius:99px;color:#fff;background:#0d1811b8;font:700 9px Inter,system-ui,sans-serif;letter-spacing:.1em;backdrop-filter:blur(12px);cursor:pointer;transition:background .2s; }.yard-back:hover { background:#234a32e8; }.yard-back span { color:var(--brand-accent);font-size:16px;line-height:10px; }
+.yard-scene-mark { position:absolute;left:17px;bottom:17px;z-index:5;padding:7px 10px;border:1px solid #ffffff33;border-radius:5px;color:#f6fff7;background:#0b170fc4;font:650 10px Inter,system-ui,sans-serif;backdrop-filter:blur(10px); }
+.yard-machine-hit { position:absolute;z-index:3;display:block;padding:0;border:0;border-radius:3px;background:transparent;cursor:pointer; }
+.yard-machine-hit:hover,.yard-machine-hit:focus-visible { outline:2px solid #9ce9a6;outline-offset:3px;background:#71d37b12; }
+.yard-garage-opening { position:absolute;z-index:1;overflow:hidden;background:linear-gradient(180deg,#09130e 0%,#15251b 54%,#48564a 100%);box-shadow:inset 0 0 30px #040906; }
+.yard-garage-glow { position:absolute;inset:auto 0 0;height:40%;background:linear-gradient(0deg,#d0ad6561,transparent); }
+.yard-car { position:absolute;left:10%;bottom:-1%;width:82%;filter:drop-shadow(0 5px 10px #050906aa); }
+.yard-door-panel { position:absolute;z-index:2;display:grid;grid-template-rows:repeat(5,1fr);overflow:hidden;border:1px solid #77837c;background:linear-gradient(90deg,#1b2420,#39433e 28%,#222b27 75%,#141c18);box-shadow:0 7px 22px #060c08a6;transition:transform .9s cubic-bezier(.2,.8,.2,1); }
+.yard-door-panel span { border-bottom:2px solid #66726b;border-top:1px solid #4a554f;box-shadow:inset 0 4px 8px #11191388; }
+.yard-door-panel i { position:absolute;right:5%;top:47%;width:4px;height:12px;border-radius:4px;background:#9dac9d; }
+.yard-media-door .yard-door-panel { color:#69796b; }
+.yard-media-door-shutter .yard-door-panel { background:linear-gradient(90deg,#4b3021,#84532e 30%,#603b26 72%,#38271d);border-color:#b28b67; }.yard-media-door-shutter .yard-door-panel span { border-color:#a67b54 #573a27 #412c21; }
+.yard-device-open .yard-door-panel { transform:translateY(-102%); }
+.yard-media-boom .yard-focus-photo { object-position:center 47%; }
+.yard-boom-hinge { position:absolute;z-index:2;left:62%;top:48%;width:14%;height:15%; }
+.yard-boom-hinge::before { content:'';position:absolute;left:0;bottom:0;width:28%;height:62%;border-radius:5px 5px 2px 2px;background:linear-gradient(90deg,#bcc8bd,#f5f4e8 45%,#7d8c82);box-shadow:0 7px 12px #09140eaa; }
+.yard-boom-arm { position:absolute;left:17%;bottom:48%;width:275%;height:13%;border-radius:99px;background:repeating-linear-gradient(105deg,#f6f3e7 0 17%,#f6f3e7 17% 25%,#ce6650 25% 34%);box-shadow:0 3px 8px #0a120db3;transform-origin:4% 50%;transform:rotate(0deg);transition:transform .8s cubic-bezier(.2,.8,.2,1); }
+.yard-device-open .yard-boom-arm { transform:rotate(-68deg); }
+.yard-media-lock { background:#080c0a; }.yard-media-lock .yard-focus-photo { object-fit:cover;object-position:38% 47%;transition:transform .75s cubic-bezier(.2,.8,.2,1); }.yard-device-open .yard-media-lock .yard-focus-photo { transform:scaleY(.08) translateY(80%);transform-origin:50% 87%; }
+.yard-media-lock .yard-machine-hit { background:transparent; }
+.yard-device-open .yard-focus-media::after { content:'МЕСТО СВОБОДНО';position:absolute;z-index:2;left:50%;top:50%;padding:9px 12px;border:1px solid #70d77e80;border-radius:99px;color:#c5f2cb;background:#102219b8;font:700 10px Inter,system-ui,sans-serif;letter-spacing:.12em;transform:translate(-50%,-50%); }
 .brand-hero-image figcaption {
   position: absolute;
   inset: auto auto 12px 12px;
@@ -293,8 +331,28 @@ footer { background: #0e1913; }
   .brand-product-image { aspect-ratio: 1.9; }
   .brand-hero-actions :is(.btn-primary,.btn-secondary) { font-size: 13px; padding-inline: 11px; }
   .brand-hero-image figcaption { bottom: 7px; left: 7px; font-size: 10px; }
-  .yard-experience { min-height: 260px; aspect-ratio: 1.2; }
-  .yard-hotspot { width:36px;height:36px;font-size:18px; }.yard-hint { left:8px;top:8px;font-size:10px;max-width:70%; }.yard-detail { right:8px;bottom:8px;padding:13px;width:min(270px,calc(100% - 16px)); }
+  .yard-experience { min-height: 0; aspect-ratio: 1.08; }
+  .yard-overview-label { left:12px;bottom:12px;font-size:8px; }
+  .yard-overview-hint { top:10px;right:10px;max-width:70%;font-size:9px; }
+  .yard-focus { grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto; }
+  .yard-focus-copy { padding:17px 18px 19px; border:0;border-top:1px solid #ffffff12; }
+  .yard-focus-index { margin-bottom:10px;font-size:8px; }
+  .yard-focus-copy h2 { font-size:25px;max-width:20ch; }
+  .yard-focus-subtitle { margin-top:7px;font-size:11px; }
+  .yard-focus-note { margin-top:8px;font-size:12px; }
+  .yard-touch-state { margin-top:13px;font-size:10px; }
+  .yard-catalog-link { margin-top:12px;font-size:11px; }
+  .yard-back { top:9px;left:9px;padding:8px 10px;font-size:8px; }
+}
+@media (min-width:521px) and (max-width:900px) {
+  .yard-focus { grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto; }
+  .yard-focus-copy { padding:17px 22px 20px;border:0;border-top:1px solid #ffffff12; }
+  .yard-focus-index { margin-bottom:9px; }
+  .yard-focus-copy h2 { font-size:26px; }
+  .yard-focus-subtitle { margin-top:7px; }
+  .yard-focus-note { margin-top:8px; }
+  .yard-touch-state { margin-top:12px; }
+  .yard-catalog-link { margin-top:11px; }
 }
 
 .brand-product-arrow {

@@ -576,16 +576,42 @@ body.yard-modal-open::before {
 }
 .yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-photo,
 .yard-experience.yard-is-focused .yard-boom-zoom .yard-open-photo { object-position:63% 50%; }
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-photo,
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-open-photo {
+  object-fit:contain; object-position:63% 50%;
+}
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-media { background:#31552d; }
 .yard-experience.yard-is-focused .yard-boom-zoom .yard-camera {
-  transform-origin:64% 49%; animation:yard-boom-camera-in .95s cubic-bezier(.16,.74,.18,1) both;
+  transform-origin:64% 0%; animation:yard-boom-camera-in .95s cubic-bezier(.16,.74,.18,1) both;
+}
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-copy {
+  top:auto; bottom:clamp(18px,3vh,30px); left:clamp(16px,2.2vw,28px);
+  width:min(320px,29vw); max-height:45%; padding:18px 20px;
+}
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-index { margin-bottom:10px; }
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-copy h2 {
+  max-width:14ch; font-size:clamp(24px,2.5vw,34px); line-height:1;
+}
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-subtitle { margin-top:9px; font-size:12px; }
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-note { margin-top:10px; font-size:12px; line-height:1.45; }
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-touch-state { margin-top:13px; font-size:10px; }
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-catalog-link { margin-top:12px; font-size:11px; }
+@media (max-width:760px) {
+  .yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-photo,
+  .yard-experience.yard-is-focused .yard-boom-zoom .yard-open-photo { object-fit:contain; }
+  .yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-copy {
+    top:auto; right:12px; bottom:max(12px,env(safe-area-inset-bottom)); left:12px;
+    width:auto; max-height:40dvh; padding:15px 18px;
+  }
+  .yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-copy h2 { font-size:24px; }
 }
 @keyframes yard-gate-camera-in {
   from { transform:scale(1.04); }
   to { transform:scale(1.28); }
 }
 @keyframes yard-boom-camera-in {
-  from { transform:scale(1.02); }
-  to { transform:scale(1.2); }
+  from { transform:scale(1); }
+  to { transform:scale(1.06); }
 }
 .yard-experience.yard-is-focused .yard-machine-hit:hover {
   outline:0; background:radial-gradient(ellipse at center,#8ff2a019 0%,#8ff2a008 56%,transparent 74%);
@@ -618,8 +644,8 @@ body.yard-modal-open::before {
     to { transform:scale(1.18); }
   }
   @keyframes yard-boom-camera-mobile {
-    from { transform:scale(1.01); }
-    to { transform:scale(1.13); }
+    from { transform:scale(1); }
+    to { transform:scale(1.02); }
   }
 }
 @media (prefers-reduced-motion:reduce) {

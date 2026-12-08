@@ -13,6 +13,15 @@ const URBAN_PRICING = (() => {
     return valid(eur) && eur !== 9999 ? {eur,width:columns[col],height:rows[row]} : null;
   };
   const result = (cell,base) => ({cell,base,price:base,lines:[],pending:[]});
+  function applyVerifiedGateQuote(kind,width,height,state,quote) {
+    if (!quote || typeof URBAN_VERIFIED_QUOTES==='undefined') return quote;
+    const source=URBAN_VERIFIED_QUOTES.find(item=>item.family===kind&&item.width===width&&item.height===height&&
+      Object.entries(item.fields).every(([key,value])=>String(state[key]||'')===String(value)));
+    if (!source) return quote;
+    const hasOption=Object.entries(state).some(([key,value])=>data.gateOptions[value]?.group===key);
+    if (hasOption) return quote;
+    return {...quote,base:source.price,price:source.price,lines:[],pending:[],sourceNote:source.note,sourceUrl:source.source};
+  }
   function add(quote,label,amount) {
     if (Number.isFinite(amount)) {
       quote.lines.push({label,amount});
@@ -101,7 +110,7 @@ const URBAN_PRICING = (() => {
       options += gateOptionPrice(option,state,width,height,panelEur*spec.factor)*count;
       add(quote,option.name,Math.round(options*factor)-prior);
     }
-    return quote;
+    return applyVerifiedGateQuote(kind,width,height,state,quote);
   }
 
   const slideDrives = Object.fromEntries(['500','500M','1000','1000M','2000','2000M','500M-Sm','1000M-Sm','2000M-Sm']

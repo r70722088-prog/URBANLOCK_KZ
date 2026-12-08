@@ -84,18 +84,18 @@ const URBAN_CALC_MODEL = (() => {
   }
 
   function display(family,state,key,value) {
-    if (['color','inside','boxColor'].includes(key)) return [colors[value]?.[0],value?.startsWith('custom_') && state[key+'Code']].filter(Boolean).join(' · ');
+    if (['color','inside','boxColor'].includes(key)) return [colors[value]?.[0],value?.startsWith('custom_') && state[key+'Code']].filter(Boolean).join(' · ') || 'Уточняется';
     if (key==='control') return (family==='rolling'?rollingControls[value]:null) ||
       rates.drives[groups[family].kind]?.[value]?.label || engine.slideDrives[value] || engine.swingDrives[value] ||
       ({manual:'Ручное',auto:'Автоматическое'})[value] || value;
     if (key==='mount') return (family==='rolling'?rollingMounts[value]:rates.mounts[value]?.label) || value;
     if (key==='frame') return value==='auto' ? 'По размеру' : value+' мм';
-    if (key==='box') return boxes[value];
-    if (key==='series') return series[value];
-    if (key==='infill') return fills[value];
-    if (key==='direction') return directions[value];
-    if (key==='panel') return gatePanels[value];
-    return value;
+    if (key==='box') return boxes[value] || 'Уточняется';
+    if (key==='series') return series[value] || 'Уточняется';
+    if (key==='infill') return fills[value] || 'Уточняется';
+    if (key==='direction') return directions[value] || 'Уточняется';
+    if (key==='panel') return gatePanels[value] || 'Уточняется';
+    return value || 'Уточняется';
   }
 
   function summary(family,state,item) {

@@ -530,21 +530,24 @@
     $('note').textContent=[
       quantityValid()&&count()>1&&Number.isFinite(unit)?count()+' шт. × '+money(unit)+'.':'',
       partial?'Требуется уточнить: '+calc.pending.join(', ')+'.':'',
+      calc?.sourceNote||'',
       !ready&&!fullSize()?'Укажите размеры проёма.':'',
-      !calc&&!ready&&fullSize()?'Для этих параметров нужна смета.':'',
+      !calc&&!ready&&fullSize()?'Для указанных размеров нет подтверждённого тарифа. Нужен индивидуальный расчёт; отправить параметры менеджеру можно на последнем шаге.':'',
       'Доставка и монтаж рассчитываются отдельно.'
     ].filter(Boolean).join(' ');
     $('price-details').hidden=!calc;
     if (calc) fillList($('breakdown'),[
       ['Тарифный размер',calc.cell.width+' × '+calc.cell.height+' мм'],
       ...(calc.frame?[['Рама',calc.frame+' мм']]:[]),
-      ['Базовая стоимость',money(calc.base)],...calc.lines.filter(line=>line.amount!==0).map(line=>[line.label,delta(line.amount)]),
+      ...(calc.sourceUrl?[['Источник цены','Подтверждённая комплектация ALUTECH']]:[]),
+      [calc.sourceUrl?'Стоимость комплектации':'Базовая стоимость',money(calc.base)],...calc.lines.filter(line=>line.amount!==0).map(line=>[line.label,delta(line.amount)]),
       ...calc.pending.map(label=>[label,'По запросу'])
     ]);
     const contact=new URL('https://wa.me/'+URBAN_CONFIG.whatsapp);
     contact.searchParams.set('text',['Здравствуйте! Нужна консультация URBANLOCK. '+group.label+'.',
       ...configuration().map(([label,value])=>label+': '+value),
-      'Чтобы вы могли предварительно оценить монтаж без выезда, прикреплю короткое видео проёма и места установки. На видео покажу объект снаружи и изнутри, потолок, боковые стены и подъезд. Размеры проёма, притолоки, простенков и глубины помещения готов(а) уточнить.',
+      'Для заявки при необходимости добавлю имя, телефон для ответа, район или адрес объекта, нужен ли монтаж и дополнительные пожелания.',
+      'Чтобы вы могли предварительно оценить монтаж без выезда, при необходимости прикреплю короткое видео проёма и места установки. На видео покажу объект снаружи и изнутри, потолок, боковые стены и подъезд. Размеры проёма, притолоки, простенков и глубины помещения готов(а) уточнить.',
       'Количество: '+state.quantity, (partial?'Подтверждённая часть: ':'Стоимость оборудования: ')+money(total),share()].join('\n'));
     $('contact').href=contact.href;
     $('contact').textContent=ready && Number.isFinite(total) ? 'Отправить заявку в WhatsApp' : 'Отправить расчёт в WhatsApp';
@@ -646,7 +649,7 @@
       return 'У этого типа оборудования важнее сравнить конструкцию и назначение моделей. Откройте варианты на текущем шаге: рядом будут показаны состав и доплата, если она известна.';
     }
     const actionSpecs=[];
-    let unresolvedTurns=0,lastActionStage=stage,pendingScenario=null;
+    let unresolvedTurns=0,lastActionStage=stage,pendingScenario=null,greetingTurns=0,discountRequests=0,priorObjectProfile=null;
     const knowledge=URBAN_ADVISOR_KNOWLEDGE;
     function routeUrl(target,overrides={}){
       const params=new URLSearchParams({family:target,mode:'custom'});
@@ -887,6 +890,19 @@
           ?'Подбор завершён. Нажмите кнопку WhatsApp ниже — менеджеру будут переданы собранные параметры.'
           :'Понял, вы хотите поговорить с человеком. Завершите подбор, и на последнем шаге появится переход к менеджеру с параметрами заказа. Пока я отвечу на вопросы и помогу собрать конфигурацию.';
       }
+      if(topic==='discount'){
+        const replies=[
+          'Индивидуальные скидки, цены за несколько комплектов и специальные условия подтверждает менеджер. Я не буду обещать скидку без согласования. Завершите подбор — на последнем шаге сможете отправить в WhatsApp параметры заказа и попросить менеджера проверить условия.',
+          'По скидке и особой цене решение принимает менеджер. Я не могу подтвердить её сам. Когда соберёте размеры и комплектацию, добавьте этот вопрос к заявке в WhatsApp.',
+          'Скидку, оплату за несколько комплектов и другие индивидуальные условия нужно согласовать с менеджером. Я зафиксирую для вас состав подбора; запрос цены можно отправить вместе с ним после завершения калькулятора.'
+        ];
+        return replies[discountRequests++%replies.length];
+      }
+      if(topic==='payment')return 'Способ оплаты и размер предоплаты зависят от состава заказа и подтверждаются менеджером. Я не буду обещать рассрочку или конкретный способ без проверки. После подбора можно отправить комплектацию в WhatsApp и уточнить доступные условия.';
+      if(topic==='order')return stage===resolveMode().length-1
+        ?'Комплектация собрана. Проверьте размеры и опции, затем нажмите «Отправить заявку в WhatsApp». Сообщение с параметрами подготовится для вас, но отправится только после вашего подтверждения в WhatsApp.'
+        :'Чтобы не потерять детали, сначала завершите подбор размеров и комплектации. На последнем шаге появится кнопка WhatsApp с готовым резюме — сообщение отправите вы сами.';
+      if(topic==='objection')return 'Понимаю, с воротами легко переплатить за неподходящие опции. Давайте сверим только то, что влияет на вашу задачу: размеры, место монтажа, частоту открываний и нужное управление. Необязательные позиции можно убрать; цены показываются только там, где они подтверждены.';
       if(topic==='price')return priceAnswer();
       if(topic==='series')return seriesAnswer();
       if(topic==='measure'||topic==='vehicle')return dimensionAnswer(question);
@@ -1033,20 +1049,65 @@
         actions();return;
       }
       if(acceptScenarioReply(raw))return;
-      const hits=knowledge.intentRules
-        .filter(rule=>rule.patterns.some(pattern=>pattern.test(text))||
-          (rule.examples||[]).some(example=>text.includes(normalizeQuestion(example))))
-        .map(rule=>rule.id);
+      const hits=URBAN_ADVISOR_ENGINE.classify(text);
+      if(hits.includes('offtopic')){
+        unresolvedTurns++;
+        const redirect=[
+          'Я специализируюсь на воротах и парковочном оборудовании URBANLOCK. По другим темам не хочу гадать. Могу помочь с выбором модели, размерами, комплектацией, стоимостью или монтажом.',
+          'Этот помощник разбирается в воротах, автоматике и парковочном оборудовании. Если расскажете, где нужен проезд и что для вас важно, продолжим подбор.',
+          'Похоже, это вопрос вне моей специализации. Я могу подсказать по воротам, приводам, шлагбаумам, комплектации и расчёту для вашего объекта.'
+        ];
+        say(unresolvedTurns>=3
+          ?'Не хочу угадывать ответ. Я могу передать вопрос менеджеру вместе с подбором после заполнения калькулятора. До этого помогу с воротами, автоматикой, шлагбаумами или монтажом.'
+          :redirect[(unresolvedTurns-1)%redirect.length]);
+        actions();return;
+      }
+      const substantive=hits.filter(hit=>!['greeting','followup','incomplete'].includes(hit));
+      if(hits.includes('greeting')&&!substantive.length){
+        const greetings=[
+          'Здравствуйте! Помогу подобрать ворота или парковочное оборудование. Напишите, где будет установлен проём: гараж, участок, ЖК или склад.',
+          'Добрый день! Давайте подберём подходящий вариант. Что нужно закрыть или организовать: въезд на участок, гаражный проём, склад или парковку?',
+          'Здравствуйте! Можно описать задачу своими словами — например, что за объект, какой транспорт проходит и что важнее: тепло, скорость, место или бюджет.'
+        ];
+        say(greetings[greetingTurns++%greetings.length]);
+        actions();return;
+      }
+      if(hits.includes('incomplete')&&!substantive.length){
+        unresolvedTurns++;
+        say('Конечно, помогу. Напишите, пожалуйста, где нужны ворота и что хотите узнать: выбрать модель, проверить размеры, узнать цену или монтаж. Если размеров пока нет, можно начать с назначения объекта.');
+        actions();return;
+      }
+      if(hits.includes('discount')){
+        say(answerFor('discount',raw));
+        if(hits.includes('manager'))say(answerFor('manager',raw));
+        actions();return;
+      }
       if(!hits.length){
         unresolvedTurns++;
-        say(unresolvedTurns===1
-          ?'Я — помощник подбора URBANLOCK, но пока не уверен, что правильно понял задачу. Напишите, например: ворота в гараж, на въезд участка, для ЖК или склада. Добавьте, что важнее: тепло, скорость, размеры, место монтажа или бюджет.'
-          :'Я всё ещё не могу надёжно определить подходящее решение. Уточните, пожалуйста, тип помещения, транспорт и размеры проёма. Если после этого вопрос останется для меня тупиковым, помогу передать собранный подбор специалисту после завершения анкеты.');
+        say('Я понял часть сообщения, но не хочу угадывать. Подскажите, пожалуйста, что именно нужно узнать: цену, размеры, монтаж, сроки, автоматику или подходящий тип ворот?');
         actions();return;
       }
       unresolvedTurns=0;
       if(hits.includes('manager')){
         say(answerFor('manager',raw));
+        actions();return;
+      }
+      if(hits.includes('payment')){
+        say(answerFor('payment',raw));
+        actions();return;
+      }
+      if(hits.includes('order')){
+        say(answerFor('order',raw));
+        actions();return;
+      }
+      if(hits.includes('objection')){
+        say(answerFor('objection',raw));
+        actions();return;
+      }
+      if(hits.includes('followup')&&substantive.length===0){
+        say(priorObjectProfile
+          ?'Продолжаем подбор для объекта «'+priorObjectProfile.aliases[0]+'». Уточните, пожалуйста, что изменилось: размеры, место монтажа, частота проездов или приоритет по теплу и скорости?'
+          :'Продолжим. Напомните, пожалуйста, какой вариант или объект вы имеете в виду — тогда я свяжу вопрос с предыдущим шагом.');
         actions();return;
       }
       const hasHeat=hits.includes('thermal'),hasFast=hits.includes('speed'),hasTraffic=hits.includes('traffic');
@@ -1088,7 +1149,9 @@
         addAction(family==='fast'?'Характеристики TurboFlex на сайте ALUTECH':'Сравнение серий ALUTECH',family==='fast'?knowledge.technologies.turboFlex.source:knowledge.technologies.garage.source,'source');
         actions();return;
       }
-      const objectProfile=resolveObjectProfile(text);
+      const detectedObjectProfile=resolveObjectProfile(text);
+      if(detectedObjectProfile)priorObjectProfile=detectedObjectProfile;
+      const objectProfile=detectedObjectProfile || (hits.includes('recommend')?priorObjectProfile:null);
       const productTopics=hits.filter(topic=>!['family','recommend','place','industrialContext'].includes(topic));
       if(objectProfile&&!productTopics.length){
         say(objectProfile.answer);

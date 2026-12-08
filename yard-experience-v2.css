@@ -1,0 +1,75 @@
+/* Fresh, dedicated barrier-view rules are loaded after the main brand stylesheet. */
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-photo,
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-open-photo {
+  object-fit:contain !important;
+  object-position:63% 50% !important;
+}
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-media {
+  background:#31552d !important;
+}
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-camera {
+  transform-origin:64% 0% !important;
+  animation:yard-boom-camera-fresh .95s cubic-bezier(.16,.74,.18,1) both !important;
+}
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-copy {
+  top:auto !important;
+  bottom:clamp(18px,3vh,30px) !important;
+  left:clamp(16px,2.2vw,28px) !important;
+  width:min(320px,29vw) !important;
+  max-height:45% !important;
+  padding:18px 20px !important;
+}
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-index { margin-bottom:10px !important; }
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-copy h2 {
+  max-width:14ch;
+  font-size:clamp(24px,2.5vw,34px) !important;
+  line-height:1;
+}
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-subtitle { margin-top:9px !important; font-size:12px !important; }
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-note { margin-top:10px !important; font-size:12px !important; line-height:1.45; }
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-touch-state { margin-top:13px !important; font-size:10px !important; }
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-catalog-link { margin-top:12px !important; font-size:11px !important; }
+@keyframes yard-boom-camera-fresh {
+  from { transform:scale(1); }
+  to { transform:scale(1.06); }
+}
+@media (max-width:760px) {
+  .yard-experience.yard-is-focused .yard-focus.yard-boom-zoom {
+    position:absolute !important;
+    inset:0 !important;
+    display:block !important;
+    overflow:hidden !important;
+    border:0 !important;
+    border-radius:0 !important;
+  }
+  .yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-media {
+    position:absolute !important;
+    inset:0 !important;
+    width:auto !important;
+    aspect-ratio:auto !important;
+  }
+  .yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-copy {
+    top:clamp(62px,9vh,80px) !important;
+    right:auto !important;
+    bottom:auto !important;
+    left:12px !important;
+    width:min(300px,66vw) !important;
+    max-height:40dvh !important;
+    padding:15px 18px !important;
+  }
+  .yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-copy h2 { font-size:24px !important; }
+  .yard-experience.yard-is-focused .yard-boom-zoom .yard-scene-mark {
+    top:14px !important;
+    right:12px !important;
+    bottom:auto !important;
+    left:auto !important;
+    font-size:9px !important;
+  }
+  .yard-experience.yard-is-focused .yard-boom-zoom .yard-camera {
+    animation:yard-boom-camera-fresh-mobile .8s cubic-bezier(.16,.74,.18,1) both !important;
+  }
+  @keyframes yard-boom-camera-fresh-mobile {
+    from { transform:scale(1); }
+    to { transform:scale(1.02); }
+  }
+}

@@ -16,10 +16,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract static site
+      - name: Prepare static site
         run: |
           mkdir -p _site
-          unzip -q URBANLOCK_KZ-public-site.zip -d _site
+          if [ -f URBANLOCK_KZ-public-site.zip ]; then
+            unzip -q URBANLOCK_KZ-public-site.zip -d _site
+          else
+            rsync -a --exclude='.git/' --exclude='.github/' --exclude='*.zip' --exclude='*.md' --exclude='*.py' --exclude='*.json' --exclude='*.command' --exclude='tests/' --exclude='staff/' --exclude='.backups/' --exclude='.DS_Store' ./ _site/
+          fi
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

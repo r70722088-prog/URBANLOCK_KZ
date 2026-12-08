@@ -13,13 +13,18 @@ const URBAN_PRICING = (() => {
     return valid(eur) && eur !== 9999 ? {eur,width:columns[col],height:rows[row]} : null;
   };
   const result = (cell,base) => ({cell,base,price:base,lines:[],pending:[]});
+  function verifiedQuoteFor(kind,width,height,state,ignoreControl=false) {
+    if (!state || typeof URBAN_VERIFIED_QUOTES==='undefined') return null;
+    return URBAN_VERIFIED_QUOTES.find(item=>item.family===kind&&item.width===width&&item.height===height&&
+      Object.entries(item.fields).every(([key,value])=>ignoreControl&&key==='control'||String(state[key]||'')===String(value)));
+  }
+  function hasGateOption(state) {
+    return Object.entries(state).some(([key,value])=>data.gateOptions[value]?.group===key);
+  }
   function applyVerifiedGateQuote(kind,width,height,state,quote) {
-    if (!quote || typeof URBAN_VERIFIED_QUOTES==='undefined') return quote;
-    const source=URBAN_VERIFIED_QUOTES.find(item=>item.family===kind&&item.width===width&&item.height===height&&
-      Object.entries(item.fields).every(([key,value])=>String(state[key]||'')===String(value)));
-    if (!source) return quote;
-    const hasOption=Object.entries(state).some(([key,value])=>data.gateOptions[value]?.group===key);
-    if (hasOption) return quote;
+    if (!quote) return quote;
+    const source=verifiedQuoteFor(kind,width,height,state);
+    if (!source || hasGateOption(state)) return quote;
     return {...quote,base:source.price,price:source.price,lines:[],pending:[],sourceNote:source.note,sourceUrl:source.source};
   }
   function add(quote,label,amount) {
@@ -33,15 +38,21 @@ const URBAN_PRICING = (() => {
     if (!table || (wood && !table.wood)) return null;
     return getCell(wood ? [...table.base.slice(0,2),table.wood] : table.base,width,height);
   }
-  function driveChoices(kind,width,height) {
+  function driveChoices(kind,width,height,state) {
     const seen = new Set();
-    return Object.entries(data.drives[kind] || {}).filter(([,drive]) => {
+    const choices=Object.entries(data.drives[kind] || {}).filter(([,drive]) => {
       const {label,minW,maxW,minH,maxH,minS,maxS} = drive;
       if (seen.has(label) || !within(width/1000,[minW,maxW]) || !within(height/1000,[minH,maxH]) ||
         !within(width*height/1e6,[minS,maxS])) return false;
       seen.add(label);
       return true;
     });
+    const exact=verifiedQuoteFor(kind,width,height,state,true);
+    if (exact && !hasGateOption(state)) {
+      const id=exact.fields.control,drive=data.drives[kind]?.[id];
+      if (drive && !choices.some(([choice])=>choice===id)) choices.push([id,drive]);
+    }
+    return choices;
   }
   function gateOptionAvailable(option,kind,state,width,height) {
     const rules = option.dependencies || {};
@@ -94,7 +105,7 @@ const URBAN_PRICING = (() => {
       add(quote,label,valid(rate) ? Math.round(rate*width*areaHeight/1e6*factor) : null);
     }
     if (state.control !== 'manual') {
-      const option = driveChoices(kind,width,height).find(([id]) => id === state.control)?.[1];
+      const option = driveChoices(kind,width,height,state).find(([id]) => id === state.control)?.[1];
       add(quote,'Привод',option ? Math.round(option.eur*data.rate.auto_gates) : null);
     }
     let options = 0;

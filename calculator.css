@@ -197,6 +197,7 @@
 .uc-advisor-caret{display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-.14em;background:#8de79a;animation:uc-advisor-caret .8s steps(2,end) infinite}
 @keyframes uc-advisor-caret{50%{opacity:0}}
 .uc-advisor-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%);border:0}
+@media(min-width:1180px){.uc.uc-advisor-open .uc-main{--uc-main-left:max(18px,calc((100vw - 1480px)/2));width:calc(100vw - var(--uc-main-left) - 416px);max-width:1480px;margin-left:var(--uc-main-left);margin-right:0;transition:width .22s ease,margin .22s ease}}
 @media(max-width:740px){.uc-advisor{right:max(10px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}.uc-advisor-toggle{width:52px;height:52px}.uc-advisor-avatar{width:40px;height:40px}.uc-advisor-panel{width:min(360px,calc(100vw - 20px));max-height:min(64dvh,520px)}.uc-advisor-log{min-height:80px}}
 @media(prefers-reduced-motion:reduce){.uc-advisor-toggle,.uc-advisor-toggle::after,.uc-advisor-panel:not([hidden]){animation:none;transition:none}.uc-advisor-dots::after,.uc-advisor-caret{animation:none}}
 .uc-component-note { color:#cedac7; border-top:1px solid var(--uc-border); padding-top:7px; font-size:12px; margin-top:8px; }

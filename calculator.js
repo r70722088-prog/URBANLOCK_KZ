@@ -368,7 +368,7 @@
     }
     if (title==='Управление') {
       if (group.kind) {
-        const controls=[['manual','Ручное'],...price.driveChoices(group.kind,w,h).map(([key,item])=>[key,item.label])];
+        const controls=[['manual','Ручное'],...price.driveChoices(group.kind,w,h,state).map(([key,item])=>[key,item.label])];
         if (!controls.some(([key])=>key===state.control)) controls.push([state.control,'Ранее выбранный привод · нужна проверка']);
         choice(parent,'control',fieldnames.control,controls);
       } else if (family==='rolling') {
@@ -576,6 +576,7 @@
   }
   function initAdvisor(){
     const shell=make('aside','','uc-advisor');
+    const root=document.querySelector('.uc');
     const toggle=make('button','','uc-advisor-toggle');toggle.type='button';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','uc-advisor-panel');
     toggle.setAttribute('aria-label','Открыть помощника подбора');toggle.dataset.tooltip='Помощь с выбором';toggle.title='Помощь с выбором';
     const avatar=make('span','','uc-advisor-avatar');
@@ -601,6 +602,7 @@
     shell.append(panel,toggle);document.body.append(shell);
     function setOpen(open){
       panel.hidden=!open;
+      root?.classList.toggle('uc-advisor-open',open);
       toggle.setAttribute('aria-expanded',String(open));
       if(open){
         if(!greeted){greeted=true;say(hello);actions();}

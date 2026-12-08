@@ -77,7 +77,7 @@ const URBAN_CALC_MODEL = (() => {
   function controls(family,state) {
     const group=groups[family];
     const manual=['manual','Ручное'];
-    if (group.kind) return [manual,...engine.driveChoices(group.kind,Number(state.width),Number(state.height)).map(([id,drive])=>[id,drive.label])];
+    if (group.kind) return [manual,...engine.driveChoices(group.kind,Number(state.width),Number(state.height),state).map(([id,drive])=>[id,drive.label])];
     if (family==='rolling') return Object.entries(rollingControls);
     if (entryFamily(family)) return [manual,...Object.entries(family==='sliding'?engine.slideDrives:engine.swingDrives)];
     return [['auto','Автоматическое управление']];

@@ -334,10 +334,11 @@
   transition:opacity .8s cubic-bezier(.2,.75,.2,1) !important;
 }
 .yard-experience.yard-is-focused .yard-gate-zoom .yard-door-leaf {
+  clip-path:polygon(24.3% 30.5%,88.2% 30.5%,88.2% 76.5%,24.3% 76.5%) !important;
   transform:translateY(0) scaleY(1) !important;
   transform-origin:50% 0% !important;
   transition:transform .82s cubic-bezier(.2,.8,.2,1),filter .35s ease !important;
 }
 .yard-experience.yard-is-focused.yard-device-open .yard-gate-zoom .yard-door-leaf {
-  transform:translateY(-72%) scaleY(.32) !important;
+  transform:translateY(-76%) scaleY(.3) !important;
 }

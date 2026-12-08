@@ -6,13 +6,13 @@
     gate: {
       title: 'Гаражные ворота',
       subtitle: 'Подъёмная секционная система',
-      note: 'Нажмите прямо на створку — она поднимется по направляющим и откроет гараж.',
-      image: 'assets/urbanlock-entrance-hero.webp',
-      openImage: 'assets/urbanlock-open-garage.png',
+      note: 'Нажмите прямо на полотно: створка плавно уйдёт вверх по направляющим и откроет гараж.',
+      image: 'assets/urbanlock-garage-closed-v1.jpg',
+      openImage: 'assets/urbanlock-garage-open-v1.jpg',
       kind: 'door',
-      zone: 'left:37%;top:22%;width:52%;height:49%',
-      openLabel: 'Ворота подняты · нажмите на створку, чтобы закрыть',
-      closeLabel: 'Ворота закрыты · нажмите на створку, чтобы открыть',
+      zone: 'left:23%;top:29%;width:66%;height:50%',
+      openLabel: 'Гараж открыт · нажмите на створку, чтобы закрыть',
+      closeLabel: 'Гараж закрыт · нажмите на створку, чтобы открыть',
       url: 'gates.html'
     },
     boom: {

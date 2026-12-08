@@ -574,33 +574,48 @@
   function initAdvisor(){
     const shell=make('aside','','uc-advisor');
     const toggle=make('button','','uc-advisor-toggle');toggle.type='button';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','uc-advisor-panel');
+    toggle.setAttribute('aria-label','Открыть помощника подбора');toggle.dataset.tooltip='Помощь с выбором';toggle.title='Помощь с выбором';
     const avatar=make('span','','uc-advisor-avatar');
     const people=[['#dfa47e','#57362d','#253e35'],['#9d694c','#1d1d1d','#354747']];
     const person=people[Math.floor(Math.random()*people.length)];
     avatar.innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#e3f0df"/><path d="M10 64c1-14 9-21 22-21s21 7 22 21" fill="${person[2]}"/><ellipse cx="32" cy="28" rx="15" ry="18" fill="${person[0]}"/><path d="M17 27c-2-14 5-21 16-21s17 8 15 22c-3-7-7-10-14-11-6 6-11 8-17 10" fill="${person[1]}"/><circle cx="27" cy="29" r="1.4" fill="#17231e"/><circle cx="38" cy="29" r="1.4" fill="#17231e"/><path d="M28 37q4 3 8 0" fill="none" stroke="#854d3e" stroke-width="1.5" stroke-linecap="round"/></svg>`;
     toggle.append(avatar,make('span','Помощник подбора','uc-advisor-toggle-copy'),make('span','⌃','uc-advisor-chevron'));
-    const panel=make('section','','uc-advisor-panel');panel.id='uc-advisor-panel';panel.hidden=true;
+    const panel=make('section','','uc-advisor-panel');panel.id='uc-advisor-panel';panel.hidden=true;panel.setAttribute('aria-label','Помощник подбора оборудования');
     const head=make('header','','uc-advisor-head');head.append(avatar.cloneNode(true));
     const labels=make('div'),subtitle=make('span');
-    labels.append(make('strong','Помощник URBANLOCK'),subtitle);head.append(labels);panel.append(head);
-    const log=make('div','','uc-advisor-log');log.setAttribute('aria-live','polite');
-    const hello=make('p','Здравствуйте! Подберу ворота или шлагбаум под место и задачу. Напишите, например: «в гараж», «на проезд» или «для ЖК» — можно своими словами, даже с опечатками.','uc-advisor-bubble');log.append(hello);
+    labels.append(make('strong','Помощник URBANLOCK'),subtitle);head.append(labels);
+    const close=make('button','Свернуть','uc-advisor-close');close.type='button';close.setAttribute('aria-label','Свернуть помощника подбора');head.append(close);panel.append(head);
+    const log=make('div','','uc-advisor-log');log.setAttribute('aria-live','off');
+    const status=make('span','','uc-advisor-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.setAttribute('aria-atomic','true');
+    const hello='Здравствуйте! Подберу ворота или шлагбаум под место и задачу. Напишите, например: «в гараж», «на проезд» или «для ЖК» — можно своими словами, даже с опечатками.';
+    let greeted=false;
     const replies=make('div','','uc-advisor-replies');replies.id='uc-advisor-replies';
     const composer=make('form','','uc-advisor-composer');
     const input=make('input');input.type='text';input.maxLength=500;input.placeholder='Например: чем отличаются Trend и Prestige?';
     input.setAttribute('aria-label','Напишите вопрос помощнику');
     const send=make('button','Отправить');send.type='submit';send.setAttribute('aria-label','Отправить вопрос');
-    composer.append(input,send);panel.append(log,replies,composer);
+    composer.append(input,send);panel.append(log,status,replies,composer);
     shell.append(panel,toggle);document.body.append(shell);
-    toggle.addEventListener('click',()=>{
-      panel.hidden=!panel.hidden;
-      toggle.setAttribute('aria-expanded',String(!panel.hidden));
-      if(!panel.hidden)input.focus();
-    });
+    function setOpen(open){
+      panel.hidden=!open;
+      toggle.setAttribute('aria-expanded',String(open));
+      if(open){
+        if(!greeted){greeted=true;say(hello);actions();}
+        input.focus();
+      }else toggle.focus();
+    }
+    toggle.addEventListener('click',()=>setOpen(panel.hidden));
+    close.addEventListener('click',()=>setOpen(false));
+    panel.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();setOpen(false);}});
+    const typingQueue=[];
+    let typingActive=false;
     function say(answer){
       if(!answer)return;
-      const p=make('p',answer,'uc-advisor-bubble uc-advisor-answer');
-      log.append(p);log.scrollTop=log.scrollHeight;
+      const p=make('p','','uc-advisor-bubble uc-advisor-answer uc-advisor-typing');
+      p.setAttribute('aria-live','off');
+      const dots=make('span','','uc-advisor-dots');dots.setAttribute('aria-hidden','true');p.append(dots);
+      log.append(p);typingQueue.push({node:p,text:String(answer)});log.scrollTop=log.scrollHeight;
+      typeNextAnswer();
     }
     function userSaid(question){
       const p=make('p',question,'uc-advisor-bubble uc-advisor-user');
@@ -645,6 +660,7 @@
     function actions(){
       if(stage!==lastActionStage){actionSpecs.length=0;lastActionStage=stage;}
       subtitle.textContent=group.label+' · шаг: '+(resolveMode()[stage]||'подбор');
+      replies.classList.toggle('is-typing',typingActive);
       replies.replaceChildren();
       const options=[
         'Подберите ворота в гараж',
@@ -662,12 +678,14 @@
       ];
       for(const label of options){
         const button=make('button',label);button.type='button';
+        button.disabled=typingActive;
         button.addEventListener('click',()=>handleQuestion(label));
         replies.append(button);
       }
       for(const action of actionSpecs){
         const link=make('a',action.label,action.kind==='source'?'uc-advisor-source':'uc-advisor-route');
         link.href=typeof action.href==='function'?action.href():action.href;
+        if(typingActive){link.setAttribute('aria-disabled','true');link.tabIndex=-1;link.addEventListener('click',event=>event.preventDefault());}
         if(action.kind==='source'){link.target='_blank';link.rel='noopener';}
         replies.append(link);
       }
@@ -677,16 +695,57 @@
         replies.append(link);
       }
     }
+    function typeNextAnswer(){
+      if(typingActive||!typingQueue.length)return;
+      typingActive=true;
+      const item=typingQueue.shift();
+      const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const dots=item.node.querySelector('.uc-advisor-dots');
+      const textNode=document.createTextNode('');
+      const caret=make('span','','uc-advisor-caret');caret.setAttribute('aria-hidden','true');
+      status.textContent='Помощник печатает ответ';
+      replies.classList.add('is-typing');
+      const characters=Array.from(item.text);
+      let index=0;
+      const finish=()=>{
+        caret.remove();item.node.classList.remove('uc-advisor-typing');
+        typingActive=false;
+        log.scrollTop=log.scrollHeight;
+        status.textContent='Ответ помощника: '+item.text;
+        if(typingQueue.length)typeNextAnswer();
+        else actions();
+      };
+      const typeCharacter=()=>{
+        if(index>=characters.length){finish();return;}
+        const character=characters[index++];textNode.data+=character;
+        if(index%4===0||index===characters.length)log.scrollTop=log.scrollHeight;
+        const pause=/[.!?…]/.test(character)?68:/[,;:]/.test(character)?36:/\s/.test(character)?3:10;
+        window.setTimeout(typeCharacter,pause);
+      };
+      const begin=()=>{
+        dots?.remove();item.node.append(textNode,caret);
+        if(reducedMotion){textNode.data=item.text;finish();return;}
+        typeCharacter();
+      };
+      window.setTimeout(begin,reducedMotion?0:220);
+    }
     const typoLexicon=[...new Set([
       ...knowledge.typoWords,
       ...knowledge.objectProfiles.flatMap(profile=>profile.aliases.flatMap(alias=>alias.split(/\s+/))),
       ...knowledge.intentRules.flatMap(rule=>(rule.examples||[]).flatMap(example=>example.split(/\s+/)))
     ].map(word=>word.toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9+]/g,'' )).filter(word=>word.length>=4))];
     const stopWords=new Set(['хочу','хотим','хотел','хотела','нужны','нужно','нужна','подобрать','подберите','выбрать','выберите','поставить','установить','установить','ворота','ворот','какие','какой','какая','подскажите','посоветуйте','помогите','пожалуйста','можно','себе','нам','мне','для','на','в','во','к','из','у','и','а','или','что','это','моя','мой','наша','наш','про','есть','будет','бы','ли','вариант','тип','комплектацию','расчет','расчёт','с','по','как','где','чтобы','такой','такого','под','мне']);
-    const questionVariantIndex=URBAN_ADVISOR_QUESTION_VARIANTS.map(variant=>({
-      profile:variant.profile,
-      tokens:new Set(variant.text.toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9+]+/g,' ').trim().split(/\s+/).filter(word=>word&&!stopWords.has(word)))
-    }));
+    let questionVariantIndex;
+    function getQuestionVariantIndex(){
+      if(questionVariantIndex)return questionVariantIndex;
+      questionVariantIndex=new Map();
+      for(const variant of [...URBAN_ADVISOR_QUESTION_VARIANTS,...URBAN_ADVISOR_FOLLOWUP_VARIANTS]){
+        const tokens=new Set(variant.text.toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9+]+/g,' ').trim().split(/\s+/).filter(word=>word&&!stopWords.has(word)));
+        if(!questionVariantIndex.has(variant.profile))questionVariantIndex.set(variant.profile,[]);
+        questionVariantIndex.get(variant.profile).push(tokens);
+      }
+      return questionVariantIndex;
+    }
     function editDistance(left,right,limit=1){
       if(Math.abs(left.length-right.length)>limit)return limit+1;
       let previous=Array.from({length:right.length+1},(_,index)=>index);
@@ -751,9 +810,8 @@
         const profileTokenMatched=queryTokens.some(query=>aliasTokens.some(alias=>query===alias||(query.length>=4&&editDistance(query,alias,1)<=1)));
         if(!profileTokenMatched)continue;
         let maxScore=0;
-        for(const variant of questionVariantIndex){
-          if(variant.profile!==profile.id)continue;
-          const matches=queryTokens.filter(query=>[...variant.tokens].some(word=>query===word||(query.length>=4&&editDistance(query,word,1)<=1))).length;
+        for(const variant of getQuestionVariantIndex().get(profile.id)||[]){
+          const matches=queryTokens.filter(query=>{for(const word of variant){if(query===word||(query.length>=4&&editDistance(query,word,1)<=1))return true;}return false;}).length;
           maxScore=Math.max(maxScore,matches/queryTokens.length);
         }
         if(maxScore>bestScore){bestScore=maxScore;bestProfile=profile;}

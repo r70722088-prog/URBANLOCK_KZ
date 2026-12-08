@@ -162,6 +162,30 @@ const URBAN_ADVISOR_KNOWLEDGE = Object.freeze({
     'и хочу понять примерную стоимость',
     'чтобы не занимать место перед проездом'
   ],
+  dialogueOpeners:[
+    'Помогите выбрать систему',
+    'Подскажите подходящее оборудование',
+    'Не понимаю, какой вариант подойдёт',
+    'Нужна консультация по комплектации',
+    'Что лучше поставить',
+    'Хочу рассчитать подходящее решение',
+    'Ищу решение для объекта',
+    'Какой вариант будет практичнее',
+    'Можно подобрать под мои условия',
+    'Давайте разберёмся, что подойдёт'
+  ],
+  dialogueFollowups:[
+    'чтобы проём был надёжно защищён',
+    'чтобы не перекрывать место перед въездом',
+    'чтобы машинам было быстрее проезжать',
+    'чтобы было удобное управление с пульта',
+    'чтобы помещение не мёрзло зимой',
+    'чтобы выдерживало частые циклы в течение дня',
+    'чтобы комплект не требовал лишних деталей',
+    'чтобы было безопасно для детей и пешеходов',
+    'чтобы монтаж подошёл к моим опорам и основанию',
+    'чтобы сравнить цену оборудования и установки'
+  ],
   typoWords:['ворота','ворот','гараж','гаража','гараже','гаражные','проезд','проезда','въезд','въезда','участок','участка','двор','двора','жк','жилой','жилого','комплекс','склад','склада','складской','паркинг','парковка','шлагбаум','секционные','откатные','распашные','роллетные','промышленные','скоростные','хочу','хотим','нужны','подобрать','выбрать','установить','тепло','быстрые','ширина','высота','цена','привод','пульт','автоматика'],
   typoAliases:{
     'варота':'ворота','ворото':'ворота','вороты':'ворота','ворта':'ворота','vorota':'ворота','гарж':'гараж','граж':'гараж','гарашь':'гараж','гаражж':'гараж','garazh':'гараж',
@@ -203,7 +227,7 @@ const URBAN_ADVISOR_KNOWLEDGE = Object.freeze({
   ]
 });
 
-/* 5 object types × 10 common object phrasings × 10 request openers × 5 closers = 2,500 local examples. */
+/* 10 object profiles × 5 phrasings × 10 openers × 5 follow-ups = 2,500 base examples. */
 const URBAN_ADVISOR_QUESTION_VARIANTS=Object.freeze((()=>{
   const variants=[];
   for(const profile of URBAN_ADVISOR_KNOWLEDGE.objectProfiles){
@@ -211,6 +235,21 @@ const URBAN_ADVISOR_QUESTION_VARIANTS=Object.freeze((()=>{
       for(const opener of URBAN_ADVISOR_KNOWLEDGE.questionOpeners){
         for(const closer of URBAN_ADVISOR_KNOWLEDGE.questionClosers){
           variants.push(Object.freeze({profile:profile.id,text:opener+' '+alias+', '+closer+'?'}));
+        }
+      }
+    }
+  }
+  return variants;
+})());
+
+/* A further 10 × 5 × 10 × 10 combinations give exactly 5,000 dialogue variants. */
+const URBAN_ADVISOR_FOLLOWUP_VARIANTS=Object.freeze((()=>{
+  const variants=[];
+  for(const profile of URBAN_ADVISOR_KNOWLEDGE.objectProfiles){
+    for(const alias of profile.aliases){
+      for(const opener of URBAN_ADVISOR_KNOWLEDGE.dialogueOpeners){
+        for(const followup of URBAN_ADVISOR_KNOWLEDGE.dialogueFollowups){
+          variants.push(Object.freeze({profile:profile.id,text:opener+' '+alias+', '+followup+'?'}));
         }
       }
     }

@@ -18,11 +18,10 @@
     boom: {
       title: 'Автоматический шлагбаум',
       subtitle: 'Контроль въезда на территорию',
-      note: 'Нажмите прямо на стрелу: шлагбаум поднимется и откроет проезд.',
-      image: 'assets/boom-asb6000-closed-v2.png',
-      openImage: 'assets/boom-asb6000-open-v2.png',
+      note: 'Нажмите прямо на красно-белую стрелу: она плавно поднимется и откроет въезд.',
+      image: 'assets/urbanlock-yard-v3-boom-base.jpg',
       kind: 'boom',
-      zone: 'left:34%;top:24%;width:65%;height:72%',
+      zone: 'left:25%;top:69%;width:57%;height:10%',
       openLabel: 'Шлагбаум поднят · нажмите на стрелу, чтобы опустить',
       closeLabel: 'Шлагбаум опущен · нажмите на стрелу, чтобы поднять',
       url: 'booms.html'
@@ -41,12 +40,12 @@
     },
     shutter: {
       title: 'Роллетные ворота',
-      subtitle: 'Компактное решение для гаража',
+      subtitle: 'Отдельный складской проём справа от дома',
       note: 'Нажмите прямо на полотно: роллета плавно поднимется и откроет проём.',
-      image: 'assets/yard-shutter-closed.jpg',
-      openImage: 'assets/yard-shutter-open.jpg',
+      image: 'assets/urbanlock-yard-v3.jpg',
+      openImage: 'assets/urbanlock-yard-v3-shutter-open.jpg',
       kind: 'shutter',
-      zone: 'left:24%;top:27%;width:53%;height:49%',
+      zone: 'left:86%;top:34%;width:12%;height:20%',
       openLabel: 'Роллета поднята · нажмите на полотно, чтобы закрыть',
       closeLabel: 'Роллета закрыта · нажмите на полотно, чтобы открыть',
       url: 'accessories.html'
@@ -55,15 +54,14 @@
 
   root.innerHTML = `
     <div class="yard-overview" aria-label="Интерактивный двор URBANLOCK">
-      <img class="yard-overview-photo" src="assets/urbanlock-entrance-hero.webp" alt="Современный дом с автоматическими воротами и шлагбаумом" fetchpriority="high">
+      <img class="yard-overview-photo" src="assets/urbanlock-yard-v3.jpg" alt="Дом с гаражом, зелёными газонами, въездным шлагбаумом, блокиратором и отдельным складом с роллетными воротами" fetchpriority="high">
       <div class="yard-overview-wash" aria-hidden="true"></div>
       <span class="yard-overview-label"><i></i> УМНЫЙ ДВОР · URBANLOCK</span>
-      <p class="yard-overview-hint">Нажмите прямо на ворота или шлагбаум</p>
+      <p class="yard-overview-hint">Нажмите на ворота, шлагбаум или блокиратор</p>
       <button class="yard-zone yard-zone-gate" data-yard-item="gate" aria-label="Приблизить гаражные ворота"></button>
       <button class="yard-zone yard-zone-boom" data-yard-item="boom" aria-label="Приблизить шлагбаум"></button>
       <button class="yard-zone yard-zone-lock" data-yard-item="lock" aria-label="Приблизить парковочный блокиратор"></button>
       <button class="yard-zone yard-zone-shutter" data-yard-item="shutter" aria-label="Приблизить роллетные ворота"></button>
-      <div class="yard-lock-in-scene" aria-hidden="true"><span></span><i></i><b></b></div>
     </div>
     <section class="yard-focus" hidden aria-live="polite"></section>`;
 
@@ -102,10 +100,16 @@
     focus.innerHTML = `
       <div class="yard-focus-media yard-media-${current.kind.replace(/ /g, '-')}">
         <div class="yard-camera">
-          <img class="yard-focus-photo" src="${current.image}" alt="${current.title}" draggable="false">
-          ${current.openImage ? `<img class="yard-open-photo" src="${current.openImage}" alt="" aria-hidden="true" draggable="false">` : ''}
-          ${current.kind === 'door' ? `<img class="yard-door-leaf" src="${current.image}" alt="" aria-hidden="true" draggable="false">` : ''}
-          <button class="yard-machine-hit" style="${current.zone}" aria-label="${current.title}: нажмите прямо на оборудование, чтобы открыть или закрыть" aria-pressed="false"></button>
+          ${current.kind === 'boom' ? `
+            <div class="yard-boom-stage">
+              <img class="yard-focus-photo" src="${current.image}" alt="Шлагбаум у въезда во двор" draggable="false">
+              <div class="yard-boom-arm" aria-hidden="true"></div>
+              <button class="yard-machine-hit" style="${current.zone}" aria-label="Шлагбаум: нажмите прямо на стрелу, чтобы поднять или опустить" aria-pressed="false"></button>
+            </div>` : `
+            <img class="yard-focus-photo" src="${current.image}" alt="${current.title}" draggable="false">
+            ${current.openImage ? `<img class="yard-open-photo" src="${current.openImage}" alt="" aria-hidden="true" draggable="false">` : ''}
+            ${current.kind === 'door' ? `<img class="yard-door-leaf" src="${current.image}" alt="" aria-hidden="true" draggable="false">` : ''}
+            <button class="yard-machine-hit" style="${current.zone}" aria-label="${current.title}: нажмите прямо на оборудование, чтобы открыть или закрыть" aria-pressed="false"></button>`}
         </div>
         <button class="yard-back" type="button" aria-label="Вернуться к общему виду"><span aria-hidden="true">←</span> ВЕСЬ ДВОР</button>
         <span class="yard-scene-mark">${current.title}</span>

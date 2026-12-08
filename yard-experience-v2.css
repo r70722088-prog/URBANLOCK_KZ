@@ -74,6 +74,126 @@
   }
 }
 
+/* One coherent property view: device hit zones match the objects in the new scene. */
+.yard-overview-photo { object-position:50% 50% !important; }
+.yard-overview-wash {
+  inset:62% 0 0 !important;
+  background:linear-gradient(0deg,#07150fb8 0%,#07150f24 28%,transparent 100%) !important;
+}
+.yard-zone-gate { left:32%; top:26%; width:50%; height:38%; }
+.yard-zone-boom { left:25%; top:69%; width:57%; height:11%; }
+.yard-zone-lock { left:13%; top:62%; width:11%; height:15%; }
+.yard-zone-shutter { left:86%; top:34%; width:13%; height:21%; }
+
+/* The barrier stays in one real-photo scene; its arm rotates around the visible hinge. */
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-media { background:#18291e !important; }
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-camera {
+  animation:yard-boom-camera-fresh .8s cubic-bezier(.16,.74,.18,1) both !important;
+}
+.yard-boom-stage {
+  position:absolute;
+  left:50%; top:50%;
+  width:max(100%,159.6dvh);
+  aspect-ratio:1.596;
+  overflow:visible;
+  transform:translate(-50%,-50%);
+}
+.yard-boom-stage .yard-focus-photo {
+  object-fit:fill !important;
+  object-position:center !important;
+  opacity:1 !important;
+}
+.yard-device-open .yard-boom-zoom .yard-focus-photo { opacity:1 !important; }
+.yard-boom-arm {
+  position:absolute;
+  z-index:2;
+  left:26.9%; top:73.5%;
+  width:54%; height:2%;
+  border:1px solid #858981;
+  border-radius:999px;
+  background:linear-gradient(180deg,#ffffff 0%,#f2f1e9 24%,#d3d3ca 88%,#989b93 100%);
+  box-shadow:0 5px 10px #08100bb5, inset 0 1px 0 #fff;
+  transform:rotate(0deg);
+  transform-origin:100% 50%;
+  transition:transform .82s cubic-bezier(.2,.8,.2,1);
+  pointer-events:none;
+}
+.yard-boom-arm::before {
+  content:"";
+  position:absolute; inset:0;
+  border-radius:inherit;
+  background:linear-gradient(90deg,
+    transparent 0 24%,#d84f3d 24% 31%,transparent 31% 50%,
+    #d84f3d 50% 57%,transparent 57% 76%,#d84f3d 76% 83%,transparent 83% 100%);
+  box-shadow:inset 0 0 0 1px #ffffff18;
+}
+.yard-boom-arm::after {
+  content:"";
+  position:absolute;
+  right:-1.2%; top:-12%; width:2.4%; height:124%;
+  border:1px solid #737b73; border-radius:3px;
+  background:linear-gradient(90deg,#6f7971,#f5f5e9 35%,#cbd1c9);
+}
+.yard-device-open .yard-boom-arm { transform:rotate(68deg); }
+.yard-boom-stage .yard-machine-hit {
+  left:25%; top:69%; width:57%; height:11%;
+}
+.yard-boom-stage .yard-machine-hit:hover,
+.yard-boom-stage .yard-machine-hit:focus-visible {
+  outline:2px solid #a5f0ad; outline-offset:-3px;
+  background:#71d37b12;
+}
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-copy {
+  top:clamp(68px,9vh,92px) !important;
+  right:auto !important; bottom:auto !important; left:clamp(16px,2.2vw,28px) !important;
+  width:min(340px,30vw) !important; max-height:48% !important;
+}
+
+/* Zoom the warehouse on the right into view, then show its matching open state. */
+.yard-experience.yard-is-focused .yard-shutter-zoom .yard-camera {
+  transform-origin:92% 44% !important;
+  animation:yard-shutter-camera-focus .95s cubic-bezier(.16,.74,.18,1) both !important;
+}
+.yard-experience.yard-is-focused .yard-shutter-zoom .yard-focus-photo,
+.yard-experience.yard-is-focused .yard-shutter-zoom .yard-open-photo {
+  object-fit:cover !important;
+  object-position:50% 50% !important;
+  transition:opacity .8s cubic-bezier(.2,.75,.2,1) !important;
+}
+.yard-experience.yard-is-focused .yard-shutter-zoom .yard-focus-copy {
+  top:auto !important; right:auto !important;
+  bottom:clamp(20px,3vh,34px) !important; left:clamp(18px,2.5vw,34px) !important;
+  width:min(350px,31vw) !important;
+}
+@keyframes yard-shutter-camera-focus {
+  from { transform:translateX(0) scale(1); }
+  to { transform:translateX(-30%) scale(3.05); }
+}
+
+@media (max-width:760px) {
+  .yard-boom-stage {
+    width:min(172vw,159.6dvh);
+    left:50%; top:50%;
+    transform:translate(-54%,-50%);
+  }
+  .yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-copy {
+    top:clamp(62px,9vh,80px) !important;
+    right:auto !important; bottom:auto !important; left:12px !important;
+    width:min(300px,66vw) !important; max-height:40dvh !important;
+  }
+  .yard-experience.yard-is-focused .yard-boom-zoom .yard-camera {
+    animation:yard-boom-camera-fresh-mobile .8s cubic-bezier(.16,.74,.18,1) both !important;
+  }
+  .yard-experience.yard-is-focused .yard-shutter-zoom .yard-camera {
+    transform-origin:92% 44% !important;
+    animation:yard-shutter-camera-focus-mobile .9s cubic-bezier(.16,.74,.18,1) both !important;
+  }
+  @keyframes yard-shutter-camera-focus-mobile {
+    from { transform:translateX(0) scale(1); }
+    to { transform:translateX(-30%) scale(2.7); }
+  }
+}
+
 /* Product-specific scenes keep the hardware large, grounded, and directly tappable. */
 .yard-experience.yard-is-focused .yard-lock-zoom .yard-focus-photo,
 .yard-experience.yard-is-focused .yard-lock-zoom .yard-open-photo {
@@ -176,5 +296,30 @@
   @keyframes yard-shutter-camera-mobile {
     from { transform:scale(1); }
     to { transform:scale(1.025); }
+  }
+}
+
+/* Final focus treatment for the small warehouse at the far right of the yard. */
+.yard-experience.yard-is-focused .yard-shutter-zoom .yard-camera {
+  transform-origin:92% 44% !important;
+  animation:yard-shutter-camera-focus .95s cubic-bezier(.16,.74,.18,1) both !important;
+}
+.yard-experience.yard-is-focused .yard-shutter-zoom .yard-focus-copy {
+  top:auto !important; right:auto !important;
+  bottom:clamp(20px,3vh,34px) !important; left:clamp(18px,2.5vw,34px) !important;
+  width:min(350px,31vw) !important;
+}
+@media (max-width:760px) {
+  .yard-experience.yard-is-focused .yard-shutter-zoom .yard-camera {
+    transform-origin:92% 44% !important;
+    animation:yard-shutter-camera-focus-mobile .9s cubic-bezier(.16,.74,.18,1) both !important;
+  }
+  .yard-experience.yard-is-focused .yard-shutter-zoom .yard-focus-copy {
+    top:auto !important; right:auto !important; bottom:auto !important; left:auto !important;
+    width:auto !important;
+  }
+  @keyframes yard-shutter-camera-focus-mobile {
+    from { transform:translateX(0) scale(1); }
+    to { transform:translateX(-30%) scale(2.7); }
   }
 }

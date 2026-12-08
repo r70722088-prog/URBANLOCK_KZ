@@ -428,9 +428,11 @@ footer { background: #0e1913; }
   transform-origin:50% 50%;
 }
 .yard-machine-hit { z-index:3; }
-.yard-focus.yard-gate-zoom { display:block; background:#0b1710; }
+.yard-focus.yard-gate-zoom,.yard-focus.yard-boom-zoom { display:block; background:#0b1710; }
 .yard-gate-zoom .yard-focus-media { position:absolute; inset:0; }
 .yard-gate-zoom .yard-camera { transform:scale(1.16); transform-origin:66% 50%; transition:transform .9s cubic-bezier(.16,.74,.18,1); }
+.yard-boom-zoom .yard-focus-media { position:absolute; inset:0; }
+.yard-boom-zoom .yard-camera { transform:scale(1.05); transform-origin:63% 50%; transition:transform .9s cubic-bezier(.16,.74,.18,1); }
 .yard-focus.yard-gate-zoom .yard-focus-copy {
   position:absolute; z-index:5; top:58px; left:14px; bottom:auto;
   width:min(238px,34%); padding:18px;
@@ -438,8 +440,17 @@ footer { background: #0e1913; }
   background:linear-gradient(145deg,#102219e8,#0b1712da);
   box-shadow:0 14px 40px #06110bc9; backdrop-filter:blur(16px);
 }
+.yard-focus.yard-boom-zoom .yard-focus-copy {
+  position:absolute; z-index:5; top:58px; left:14px; bottom:auto;
+  width:min(248px,35%); padding:18px;
+  border:1px solid #d7f1dc36; border-radius:12px;
+  background:linear-gradient(145deg,#102219e8,#0b1712da);
+  box-shadow:0 14px 40px #06110bc9; backdrop-filter:blur(16px);
+}
 .yard-focus.yard-gate-zoom .yard-focus-copy h2 { font-size:clamp(21px,2.2vw,29px); }
+.yard-focus.yard-boom-zoom .yard-focus-copy h2 { max-width:14ch; font-size:clamp(19px,1.9vw,24px); line-height:1.04; overflow-wrap:normal; }
 .yard-focus.yard-gate-zoom .yard-focus-note { font-size:12px; }
+.yard-focus.yard-boom-zoom .yard-focus-note { font-size:12px; }
 .yard-focus.yard-gate-zoom .yard-focus-index { margin-bottom:12px; }
 .yard-focus.yard-gate-zoom .yard-touch-state { margin-top:18px; }
 .yard-focus.yard-gate-zoom .yard-catalog-link { margin-top:16px; }
@@ -447,9 +458,12 @@ footer { background: #0e1913; }
 .yard-device-open .yard-gate-zoom .yard-focus-photo { opacity:0; }
 .yard-device-open .yard-gate-zoom .yard-open-photo { opacity:1; }
 .yard-device-open .yard-gate-zoom .yard-door-leaf { transform:translateY(-3%) scaleY(.28); transform-origin:50% 0%; }
+.yard-device-open .yard-boom-zoom .yard-focus-photo { opacity:0; }
+.yard-device-open .yard-boom-zoom .yard-open-photo { opacity:1; }
 .yard-gate-zoom .yard-machine-hit:hover,
 .yard-gate-zoom .yard-machine-hit:focus-visible { outline:2px solid #9ce9a6; outline-offset:-3px; background:#71d37b14; }
 .yard-device-open .yard-gate-zoom .yard-machine-hit:hover { outline:0; background:transparent; }
+.yard-device-open .yard-boom-zoom .yard-machine-hit:hover { outline:0; background:transparent; }
 .yard-gate-zoom .yard-scene-mark { left:auto; right:16px; bottom:16px; }
 .yard-gate-zoom .yard-back { z-index:7; }
 .yard-gate-zoom .yard-focus-copy { pointer-events:auto; }
@@ -484,10 +498,21 @@ footer { background: #0e1913; }
     position:relative; inset:auto; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto;
     overflow:hidden; border-radius:inherit;
   }
+  .yard-experience.yard-is-focused .yard-focus.yard-boom-zoom {
+    position:relative; inset:auto; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto;
+    overflow:hidden; border-radius:inherit;
+  }
   .yard-experience.yard-is-focused .yard-gate-zoom .yard-focus-media {
     position:relative; inset:auto; width:100%; aspect-ratio:1.52; min-height:0;
   }
+  .yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-media {
+    position:relative; inset:auto; width:100%; aspect-ratio:1.52; min-height:0;
+  }
   .yard-experience.yard-is-focused .yard-gate-zoom .yard-focus-copy {
+    position:relative; inset:auto; width:auto; max-width:none; margin:0; border:0; border-top:1px solid #ffffff18;
+    border-radius:0; padding:18px 20px 20px; box-shadow:none; backdrop-filter:none;
+  }
+  .yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-copy {
     position:relative; inset:auto; width:auto; max-width:none; margin:0; border:0; border-top:1px solid #ffffff18;
     border-radius:0; padding:18px 20px 20px; box-shadow:none; backdrop-filter:none;
   }

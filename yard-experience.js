@@ -20,6 +20,7 @@
       subtitle: 'Контроль въезда на территорию',
       note: 'Нажмите прямо на стрелу: шлагбаум поднимется и откроет проезд.',
       image: 'assets/boom-asb6000.webp',
+      openImage: 'assets/boom-asb6000-open.png',
       kind: 'boom',
       zone: 'left:34%;top:24%;width:65%;height:72%',
       openLabel: 'Шлагбаум поднят · нажмите на стрелу, чтобы опустить',
@@ -71,6 +72,7 @@
     current = products[key];
     root.dataset.focus = key;
     focus.classList.toggle('yard-gate-zoom', key === 'gate');
+    focus.classList.toggle('yard-boom-zoom', key === 'boom');
     root.classList.remove('yard-device-open');
     root.classList.add('yard-is-focused');
     focus.innerHTML = `
@@ -80,7 +82,6 @@
           ${current.openImage ? `<img class="yard-open-photo" src="${current.openImage}" alt="" aria-hidden="true" draggable="false">` : ''}
           ${current.kind === 'door' ? `<img class="yard-door-leaf" src="${current.image}" alt="" aria-hidden="true" draggable="false">` : ''}
           ${current.kind === 'shutter' ? '<div class="yard-door-panel" style="left:15%;top:8%;width:70%;height:84%" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><i></i></div>' : ''}
-          ${current.kind === 'boom' ? '<div class="yard-boom-hinge" aria-hidden="true"><i class="yard-boom-arm"></i></div>' : ''}
           ${current.kind === 'lock' ? '<div class="yard-lock-motion" aria-hidden="true"><span></span><i></i></div>' : ''}
           <button class="yard-machine-hit" style="${current.zone}" aria-label="${current.title}: нажмите прямо на оборудование, чтобы открыть или закрыть" aria-pressed="false"></button>
         </div>

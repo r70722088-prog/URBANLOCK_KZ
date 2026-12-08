@@ -328,17 +328,12 @@
   }
 }
 
-/* Match the garage door lift to the warehouse shutter's smooth open transition. */
+/* Garage uses the same calm closed/open scene transition as the warehouse shutter. */
 .yard-experience.yard-is-focused .yard-gate-zoom .yard-focus-photo,
 .yard-experience.yard-is-focused .yard-gate-zoom .yard-open-photo {
-  transition:opacity .8s cubic-bezier(.2,.75,.2,1) !important;
+  object-fit:cover !important;
+  object-position:50% 50% !important;
+  transition:opacity .82s cubic-bezier(.2,.75,.2,1) !important;
 }
-.yard-experience.yard-is-focused .yard-gate-zoom .yard-door-leaf {
-  clip-path:polygon(24.3% 30.5%,88.2% 30.5%,88.2% 76.5%,24.3% 76.5%) !important;
-  transform:translateY(0) scaleY(1) !important;
-  transform-origin:50% 0% !important;
-  transition:transform .82s cubic-bezier(.2,.8,.2,1),filter .35s ease !important;
-}
-.yard-experience.yard-is-focused.yard-device-open .yard-gate-zoom .yard-door-leaf {
-  transform:translateY(-76%) scaleY(.3) !important;
-}
+.yard-experience.yard-is-focused.yard-device-open .yard-gate-zoom .yard-focus-photo { opacity:0 !important; }
+.yard-experience.yard-is-focused.yard-device-open .yard-gate-zoom .yard-open-photo { opacity:1 !important; }

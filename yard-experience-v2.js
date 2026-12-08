@@ -6,7 +6,7 @@
     gate: {
       title: 'Гаражные ворота',
       subtitle: 'Подъёмная секционная система',
-      note: 'Нажмите прямо на полотно: створка плавно уйдёт вверх по направляющим и откроет гараж.',
+      note: 'Нажмите прямо на полотно: кадр плавно сменится на открытый гараж, как у роллетных ворот склада.',
       image: 'assets/urbanlock-garage-closed-v1.jpg',
       openImage: 'assets/urbanlock-garage-open-v1.jpg',
       kind: 'door',
@@ -108,7 +108,6 @@
             </div>` : `
             <img class="yard-focus-photo" src="${current.image}" alt="${current.title}" draggable="false">
             ${current.openImage ? `<img class="yard-open-photo" src="${current.openImage}" alt="" aria-hidden="true" draggable="false">` : ''}
-            ${current.kind === 'door' ? `<img class="yard-door-leaf" src="${current.image}" alt="" aria-hidden="true" draggable="false">` : ''}
             <button class="yard-machine-hit" style="${current.zone}" aria-label="${current.title}: нажмите прямо на оборудование, чтобы открыть или закрыть" aria-pressed="false"></button>`}
         </div>
         <button class="yard-back" type="button" aria-label="Вернуться к общему виду"><span aria-hidden="true">←</span> ВЕСЬ ДВОР</button>

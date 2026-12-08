@@ -116,7 +116,7 @@
   transform:rotate(0deg);
   transform-origin:100% 50%;
   transition:transform .82s cubic-bezier(.2,.8,.2,1);
-  pointer-events:none;
+  pointer-events:auto;
 }
 .yard-boom-arm::before {
   content:"";
@@ -136,7 +136,11 @@
 }
 .yard-device-open .yard-boom-arm { transform:rotate(68deg); }
 .yard-boom-stage .yard-machine-hit {
-  left:25%; top:69%; width:57%; height:11%;
+  left:auto !important; top:auto !important; right:auto !important; bottom:auto !important;
+  inset:-120% -1% !important;
+  width:auto !important; height:auto !important;
+  border-radius:999px !important;
+  pointer-events:auto;
 }
 .yard-boom-stage .yard-machine-hit:hover,
 .yard-boom-stage .yard-machine-hit:focus-visible {

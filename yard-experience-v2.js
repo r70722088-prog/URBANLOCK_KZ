@@ -21,7 +21,6 @@
       note: 'Нажмите прямо на красно-белую стрелу: она плавно поднимется и откроет въезд.',
       image: 'assets/urbanlock-yard-v3-boom-base.jpg',
       kind: 'boom',
-      zone: 'left:25%;top:69%;width:57%;height:10%',
       openLabel: 'Шлагбаум поднят · нажмите на стрелу, чтобы опустить',
       closeLabel: 'Шлагбаум опущен · нажмите на стрелу, чтобы поднять',
       url: 'booms.html'
@@ -103,8 +102,9 @@
           ${current.kind === 'boom' ? `
             <div class="yard-boom-stage">
               <img class="yard-focus-photo" src="${current.image}" alt="Шлагбаум у въезда во двор" draggable="false">
-              <div class="yard-boom-arm" aria-hidden="true"></div>
-              <button class="yard-machine-hit" style="${current.zone}" aria-label="Шлагбаум: нажмите прямо на стрелу, чтобы поднять или опустить" aria-pressed="false"></button>
+              <div class="yard-boom-arm">
+                <button class="yard-machine-hit" type="button" aria-label="Шлагбаум: нажмите прямо на стрелу, чтобы поднять или опустить" aria-pressed="false"></button>
+              </div>
             </div>` : `
             <img class="yard-focus-photo" src="${current.image}" alt="${current.title}" draggable="false">
             ${current.openImage ? `<img class="yard-open-photo" src="${current.openImage}" alt="" aria-hidden="true" draggable="false">` : ''}

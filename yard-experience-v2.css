@@ -73,3 +73,108 @@
     to { transform:scale(1.02); }
   }
 }
+
+/* Product-specific scenes keep the hardware large, grounded, and directly tappable. */
+.yard-experience.yard-is-focused .yard-lock-zoom .yard-focus-photo,
+.yard-experience.yard-is-focused .yard-lock-zoom .yard-open-photo {
+  object-fit:cover !important;
+  object-position:68% 56% !important;
+  transition:opacity .78s cubic-bezier(.2,.75,.2,1) !important;
+}
+.yard-experience.yard-is-focused .yard-lock-zoom .yard-camera {
+  transform-origin:67% 55% !important;
+  animation:yard-lock-camera .9s cubic-bezier(.16,.74,.18,1) both !important;
+}
+.yard-experience.yard-is-focused .yard-lock-zoom .yard-focus-copy {
+  top:auto !important;
+  bottom:clamp(20px,3vh,34px) !important;
+  left:clamp(18px,2.5vw,34px) !important;
+  width:min(370px,33vw) !important;
+}
+.yard-experience.yard-is-focused .yard-device-open .yard-lock-zoom .yard-focus-photo { opacity:0 !important; }
+.yard-experience.yard-is-focused .yard-device-open .yard-lock-zoom .yard-open-photo { opacity:1 !important; }
+.yard-experience.yard-is-focused .yard-lock-zoom .yard-media-lock::after { content:none !important; }
+@keyframes yard-lock-camera {
+  from { transform:scale(1); }
+  to { transform:scale(1.1); }
+}
+
+.yard-experience.yard-is-focused .yard-shutter-zoom .yard-focus-photo,
+.yard-experience.yard-is-focused .yard-shutter-zoom .yard-open-photo {
+  object-fit:cover !important;
+  object-position:50% 48% !important;
+  transition:opacity .82s cubic-bezier(.2,.75,.2,1) !important;
+}
+.yard-experience.yard-is-focused .yard-shutter-zoom .yard-camera {
+  transform-origin:50% 46% !important;
+  animation:yard-shutter-camera .9s cubic-bezier(.16,.74,.18,1) both !important;
+}
+.yard-experience.yard-is-focused .yard-shutter-zoom .yard-focus-copy {
+  top:auto !important;
+  right:clamp(18px,2.5vw,34px) !important;
+  bottom:clamp(20px,3vh,34px) !important;
+  left:auto !important;
+  width:min(370px,33vw) !important;
+}
+.yard-experience.yard-is-focused .yard-device-open .yard-shutter-zoom .yard-focus-photo { opacity:0 !important; }
+.yard-experience.yard-is-focused .yard-device-open .yard-shutter-zoom .yard-open-photo { opacity:1 !important; }
+@keyframes yard-shutter-camera {
+  from { transform:scale(1); }
+  to { transform:scale(1.07); }
+}
+
+@media (max-width:760px) {
+  .yard-experience.yard-is-focused .yard-focus.yard-lock-zoom,
+  .yard-experience.yard-is-focused .yard-focus.yard-shutter-zoom {
+    position:absolute !important;
+    inset:0 !important;
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) !important;
+    grid-template-rows:auto auto !important;
+    overflow:hidden !important;
+    border:0 !important;
+    border-radius:0 !important;
+  }
+  .yard-experience.yard-is-focused .yard-lock-zoom .yard-focus-media,
+  .yard-experience.yard-is-focused .yard-shutter-zoom .yard-focus-media {
+    position:relative !important;
+    inset:auto !important;
+    width:100% !important;
+    aspect-ratio:1.52 !important;
+    min-height:0 !important;
+  }
+  .yard-experience.yard-is-focused .yard-lock-zoom .yard-focus-copy,
+  .yard-experience.yard-is-focused .yard-shutter-zoom .yard-focus-copy {
+    position:relative !important;
+    inset:auto !important;
+    width:auto !important;
+    max-width:none !important;
+    max-height:none !important;
+    margin:0 !important;
+    padding:18px 20px 20px !important;
+    border:0 !important;
+    border-top:1px solid #ffffff18 !important;
+    border-radius:0 !important;
+    box-shadow:none !important;
+    backdrop-filter:none !important;
+  }
+  .yard-experience.yard-is-focused .yard-lock-zoom .yard-focus-copy h2,
+  .yard-experience.yard-is-focused .yard-shutter-zoom .yard-focus-copy h2 { font-size:25px !important; }
+  .yard-experience.yard-is-focused .yard-lock-zoom .yard-scene-mark,
+  .yard-experience.yard-is-focused .yard-shutter-zoom .yard-scene-mark {
+    top:14px !important;
+    right:12px !important;
+    bottom:auto !important;
+    left:auto !important;
+  }
+  .yard-experience.yard-is-focused .yard-lock-zoom .yard-camera { animation-name:yard-lock-camera-mobile !important; }
+  .yard-experience.yard-is-focused .yard-shutter-zoom .yard-camera { animation-name:yard-shutter-camera-mobile !important; }
+  @keyframes yard-lock-camera-mobile {
+    from { transform:scale(1); }
+    to { transform:scale(1.035); }
+  }
+  @keyframes yard-shutter-camera-mobile {
+    from { transform:scale(1); }
+    to { transform:scale(1.025); }
+  }
+}

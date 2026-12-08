@@ -29,11 +29,12 @@
     },
     lock: {
       title: 'Парковочный блокиратор',
-      subtitle: 'Автоматическая защита места',
-      note: 'Нажмите прямо на блокиратор: он сложится вровень с покрытием.',
-      image: 'assets/pl101-11.jpg',
+      subtitle: 'Автоматическая защита парковки',
+      note: 'Нажмите прямо на дугу: блокиратор плавно сложится вровень с покрытием.',
+      image: 'assets/yard-lock-raised.jpg',
+      openImage: 'assets/yard-lock-lowered.jpg',
       kind: 'lock',
-      zone: 'left:18%;top:16%;width:66%;height:76%',
+      zone: 'left:47%;top:33%;width:40%;height:49%',
       openLabel: 'Блокиратор сложен · нажмите, чтобы поднять',
       closeLabel: 'Блокиратор поднят · нажмите, чтобы сложить',
       url: 'catalog.html?category=auto'
@@ -41,10 +42,11 @@
     shutter: {
       title: 'Роллетные ворота',
       subtitle: 'Компактное решение для гаража',
-      note: 'Нажмите прямо на полотно: роллета плавно поднимется над проёмом.',
-      image: 'assets/alutech-66872.webp',
+      note: 'Нажмите прямо на полотно: роллета плавно поднимется и откроет проём.',
+      image: 'assets/yard-shutter-closed.jpg',
+      openImage: 'assets/yard-shutter-open.jpg',
       kind: 'shutter',
-      zone: 'left:15%;top:8%;width:70%;height:84%',
+      zone: 'left:24%;top:27%;width:53%;height:49%',
       openLabel: 'Роллета поднята · нажмите на полотно, чтобы закрыть',
       closeLabel: 'Роллета закрыта · нажмите на полотно, чтобы открыть',
       url: 'accessories.html'
@@ -93,6 +95,8 @@
     root.dataset.focus = key;
     focus.classList.toggle('yard-gate-zoom', key === 'gate');
     focus.classList.toggle('yard-boom-zoom', key === 'boom');
+    focus.classList.toggle('yard-lock-zoom', key === 'lock');
+    focus.classList.toggle('yard-shutter-zoom', key === 'shutter');
     root.classList.remove('yard-device-open');
     root.classList.add('yard-is-focused');
     focus.innerHTML = `
@@ -101,8 +105,6 @@
           <img class="yard-focus-photo" src="${current.image}" alt="${current.title}" draggable="false">
           ${current.openImage ? `<img class="yard-open-photo" src="${current.openImage}" alt="" aria-hidden="true" draggable="false">` : ''}
           ${current.kind === 'door' ? `<img class="yard-door-leaf" src="${current.image}" alt="" aria-hidden="true" draggable="false">` : ''}
-          ${current.kind === 'shutter' ? '<div class="yard-door-panel" style="left:15%;top:8%;width:70%;height:84%" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><i></i></div>' : ''}
-          ${current.kind === 'lock' ? '<div class="yard-lock-motion" aria-hidden="true"><span></span><i></i></div>' : ''}
           <button class="yard-machine-hit" style="${current.zone}" aria-label="${current.title}: нажмите прямо на оборудование, чтобы открыть или закрыть" aria-pressed="false"></button>
         </div>
         <button class="yard-back" type="button" aria-label="Вернуться к общему виду"><span aria-hidden="true">←</span> ВЕСЬ ДВОР</button>

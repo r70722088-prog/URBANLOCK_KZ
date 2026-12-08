@@ -66,10 +66,30 @@
     <section class="yard-focus" hidden aria-live="polite"></section>`;
 
   const focus = root.querySelector('.yard-focus');
+  const overview = root.querySelector('.yard-overview');
+  const homeParent = root.parentNode;
+  const homeNextSibling = root.nextSibling;
   let current = null;
+  let returnFocus = null;
 
-  function openProduct(key) {
+  function closeProduct() {
+    if (focus.hidden) return;
+    focus.hidden = true;
+    overview.inert = false;
+    document.body.classList.remove('yard-modal-open');
+    root.classList.remove('yard-is-focused', 'yard-device-open');
+    if (root.parentNode === document.body && homeParent) {
+      homeParent.insertBefore(root, homeNextSibling?.parentNode === homeParent ? homeNextSibling : null);
+    }
+    delete root.dataset.focus;
+    current = null;
+    if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
+    returnFocus = null;
+  }
+
+  function openProduct(key, trigger) {
     current = products[key];
+    returnFocus = trigger;
     root.dataset.focus = key;
     focus.classList.toggle('yard-gate-zoom', key === 'gate');
     focus.classList.toggle('yard-boom-zoom', key === 'boom');
@@ -96,20 +116,25 @@
         <p class="yard-touch-state"><span class="yard-state-dot"></span><span class="yard-state-text">Нажмите прямо на оборудование, чтобы запустить</span></p>
         <a class="yard-catalog-link" href="${current.url}">Смотреть модели <span aria-hidden="true">↗</span></a>
       </div>`;
+    focus.setAttribute('role', 'dialog');
+    focus.setAttribute('aria-modal', 'true');
+    focus.setAttribute('aria-label', current.title + ' — интерактивный просмотр');
+    focus.setAttribute('tabindex', '-1');
+    overview.inert = true;
+    document.body.append(root);
+    document.body.classList.add('yard-modal-open');
     focus.hidden = false;
+    focus.focus({ preventScroll: true });
   }
 
   root.addEventListener('click', event => {
     const back = event.target.closest('.yard-back');
     if (back) {
-      focus.hidden = true;
-      root.classList.remove('yard-is-focused', 'yard-device-open');
-      delete root.dataset.focus;
-      current = null;
+      closeProduct();
       return;
     }
     const zone = event.target.closest('[data-yard-item]');
-    if (zone) { openProduct(zone.dataset.yardItem); return; }
+    if (zone) { openProduct(zone.dataset.yardItem, zone); return; }
     const hit = event.target.closest('.yard-machine-hit');
     if (!hit || !current) return;
     const open = root.classList.toggle('yard-device-open');
@@ -117,5 +142,26 @@
     focus.querySelector('.yard-state-text').textContent = open
       ? current.openLabel
       : current.closeLabel;
+  });
+
+  window.addEventListener('keydown', event => {
+    if (!root.classList.contains('yard-is-focused')) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeProduct();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const controls = [...focus.querySelectorAll('button:not([disabled]),a[href]')];
+    if (!controls.length) return;
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (event.shiftKey && (document.activeElement === first || document.activeElement === focus)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   });
 })();

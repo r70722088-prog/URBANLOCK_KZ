@@ -518,3 +518,116 @@ footer { background: #0e1913; }
   }
   .yard-experience.yard-is-focused .yard-gate-zoom .yard-focus-copy h2 { font-size:26px; }
 }
+
+/* Immersive product view: the scene expands over the page so the equipment is the control. */
+body.yard-modal-open { overflow:hidden; overscroll-behavior:none; }
+body.yard-modal-open::before {
+  content:""; position:fixed; z-index:999; inset:0;
+  background:#06100bd9; backdrop-filter:blur(10px);
+}
+.yard-experience.yard-is-focused {
+  position:fixed; inset:0; z-index:1000;
+  width:100vw; height:100vh; height:100dvh; min-height:0; max-width:none;
+  aspect-ratio:auto; overflow:hidden; border:0; border-radius:0;
+  background:#06100bd9; box-shadow:none; backdrop-filter:blur(10px);
+}
+.yard-experience.yard-is-focused .yard-focus {
+  position:absolute; inset:clamp(12px,2.7vh,30px) clamp(12px,2.7vw,38px);
+  display:block; overflow:hidden; border:1px solid #a6d5ae55; border-radius:20px;
+  background:#0b1710; box-shadow:0 28px 100px #000b;
+  animation:yard-focus-in .48s cubic-bezier(.2,.8,.2,1) both;
+}
+.yard-experience.yard-is-focused .yard-focus-media { position:absolute; inset:0; min-width:0; overflow:hidden; }
+.yard-experience.yard-is-focused .yard-camera { position:absolute; inset:0; overflow:hidden; }
+.yard-experience.yard-is-focused .yard-focus-photo,
+.yard-experience.yard-is-focused .yard-open-photo,
+.yard-experience.yard-is-focused .yard-door-leaf { object-fit:cover; }
+.yard-experience.yard-is-focused .yard-focus-copy {
+  position:absolute; z-index:5; top:clamp(70px,10vh,96px); left:clamp(16px,2.2vw,28px);
+  bottom:auto; width:min(360px,31vw); max-height:calc(100% - 120px); overflow:auto;
+  padding:clamp(20px,2.4vw,30px); border:1px solid #d7f1dc45; border-radius:16px;
+  background:linear-gradient(150deg,#102219ed,#09150fe8);
+  box-shadow:0 22px 64px #030a06b8; backdrop-filter:blur(18px);
+}
+.yard-experience.yard-is-focused .yard-focus-index { margin-bottom:20px; font-size:10px; }
+.yard-experience.yard-is-focused .yard-focus-copy h2 {
+  max-width:13ch; font-size:clamp(30px,3.3vw,48px); line-height:.98; letter-spacing:-.055em;
+}
+.yard-experience.yard-is-focused .yard-focus-subtitle { margin-top:14px; font-size:14px; }
+.yard-experience.yard-is-focused .yard-focus-note { margin-top:18px; font-size:14px; line-height:1.6; }
+.yard-experience.yard-is-focused .yard-touch-state {
+  margin-top:24px; font-size:12px; line-height:1.5;
+}
+.yard-experience.yard-is-focused .yard-catalog-link { margin-top:22px; font-size:13px; }
+.yard-experience.yard-is-focused .yard-back {
+  top:16px; left:16px; padding:10px 14px; font-size:10px;
+  border-color:#ffffff55; background:#0b1710cf; box-shadow:0 8px 24px #0006;
+}
+.yard-experience.yard-is-focused .yard-scene-mark {
+  right:18px; bottom:18px; left:auto; padding:9px 12px; font-size:11px;
+}
+.yard-experience.yard-is-focused .yard-gate-zoom .yard-focus-photo,
+.yard-experience.yard-is-focused .yard-gate-zoom .yard-open-photo,
+.yard-experience.yard-is-focused .yard-gate-zoom .yard-door-leaf {
+  object-position:61% 50%;
+}
+.yard-experience.yard-is-focused .yard-gate-zoom .yard-camera {
+  transform-origin:66% 50%; animation:yard-gate-camera-in 1.05s cubic-bezier(.16,.74,.18,1) both;
+}
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-focus-photo,
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-open-photo { object-position:63% 50%; }
+.yard-experience.yard-is-focused .yard-boom-zoom .yard-camera {
+  transform-origin:64% 49%; animation:yard-boom-camera-in .95s cubic-bezier(.16,.74,.18,1) both;
+}
+@keyframes yard-gate-camera-in {
+  from { transform:scale(1.04); }
+  to { transform:scale(1.28); }
+}
+@keyframes yard-boom-camera-in {
+  from { transform:scale(1.02); }
+  to { transform:scale(1.2); }
+}
+.yard-experience.yard-is-focused .yard-machine-hit:hover {
+  outline:0; background:radial-gradient(ellipse at center,#8ff2a019 0%,#8ff2a008 56%,transparent 74%);
+}
+.yard-experience.yard-is-focused .yard-machine-hit:focus-visible {
+  outline:2px solid #a5f0ad; outline-offset:-4px; background:#71d37b12;
+}
+@media (max-width:760px) {
+  .yard-experience.yard-is-focused {
+    width:100vw; height:100vh; height:100dvh; min-height:0;
+  }
+  .yard-experience.yard-is-focused .yard-focus { inset:0; border:0; border-radius:0; }
+  .yard-experience.yard-is-focused .yard-focus-media { position:absolute; inset:0; width:100%; aspect-ratio:auto; }
+  .yard-experience.yard-is-focused .yard-focus-copy {
+    top:auto; right:12px; bottom:max(12px,env(safe-area-inset-bottom)); left:12px;
+    width:auto; max-height:43dvh; padding:18px 20px 20px; border-radius:16px;
+  }
+  .yard-experience.yard-is-focused .yard-focus-index { margin-bottom:10px; font-size:8px; }
+  .yard-experience.yard-is-focused .yard-focus-copy h2 { max-width:20ch; font-size:26px; }
+  .yard-experience.yard-is-focused .yard-focus-subtitle { margin-top:8px; font-size:11px; }
+  .yard-experience.yard-is-focused .yard-focus-note { margin-top:9px; font-size:12px; }
+  .yard-experience.yard-is-focused .yard-touch-state { margin-top:12px; font-size:10px; }
+  .yard-experience.yard-is-focused .yard-catalog-link { margin-top:12px; font-size:11px; }
+  .yard-experience.yard-is-focused .yard-back { top:12px; left:12px; }
+  .yard-experience.yard-is-focused .yard-scene-mark { top:14px; right:12px; bottom:auto; font-size:9px; }
+  .yard-experience.yard-is-focused .yard-gate-zoom .yard-camera { animation-name:yard-gate-camera-mobile; }
+  .yard-experience.yard-is-focused .yard-boom-zoom .yard-camera { animation-name:yard-boom-camera-mobile; }
+  @keyframes yard-gate-camera-mobile {
+    from { transform:scale(1.02); }
+    to { transform:scale(1.18); }
+  }
+  @keyframes yard-boom-camera-mobile {
+    from { transform:scale(1.01); }
+    to { transform:scale(1.13); }
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .yard-experience.yard-is-focused .yard-focus,
+  .yard-experience.yard-is-focused .yard-camera { animation:none !important; }
+  .yard-experience.yard-is-focused .yard-focus-photo,
+  .yard-experience.yard-is-focused .yard-open-photo,
+  .yard-experience.yard-is-focused .yard-door-leaf,
+  .yard-experience.yard-is-focused .yard-door-panel,
+  .yard-experience.yard-is-focused .yard-lock-motion span { transition:none !important; }
+}

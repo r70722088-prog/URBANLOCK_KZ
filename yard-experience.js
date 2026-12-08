@@ -25,10 +25,10 @@
       <text x="30" y="624" fill="#f5fff7" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" opacity=".9">URBANLOCK · УМНЫЙ ДВОР</text>
     </svg>
     <span class="yard-hint">Нажмите на зелёную точку, чтобы изучить оборудование</span>
-    <button class="yard-hotspot yard-hotspot-gate" data-yard-item="gate" aria-label="Въездные ворота">↗</button>
-    <button class="yard-hotspot yard-hotspot-boom" data-yard-item="boom" aria-label="Шлагбаум">↗</button>
-    <button class="yard-hotspot yard-hotspot-lock" data-yard-item="lock" aria-label="Парковочный блокиратор">↗</button>
-    <button class="yard-hotspot yard-hotspot-shutter" data-yard-item="shutter" aria-label="Роллетные ворота">↗</button>
+    <button class="yard-hotspot yard-hotspot-gate" data-yard-item="gate" aria-label="Въездные ворота">+</button>
+    <button class="yard-hotspot yard-hotspot-boom" data-yard-item="boom" aria-label="Шлагбаум">+</button>
+    <button class="yard-hotspot yard-hotspot-lock" data-yard-item="lock" aria-label="Парковочный блокиратор">+</button>
+    <button class="yard-hotspot yard-hotspot-shutter" data-yard-item="shutter" aria-label="Роллетные ворота">+</button>
     <section class="yard-detail" aria-live="polite" hidden>
       <button class="yard-close" aria-label="Закрыть">×</button><h3></h3><p></p>
       <div class="yard-detail-actions"><button class="yard-toggle"></button><a class="yard-catalog" href="catalog.html">Подробнее</a></div>

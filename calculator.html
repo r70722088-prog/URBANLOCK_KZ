@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Калькулятор ворот и парковочного оборудования · URBANLOCK</title>
+  <meta name="description" content="Подберите оборудование URBANLOCK, настройте размеры и комплектацию, рассчитайте стоимость в тенге.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="calculator.css">
+  <link rel="stylesheet" href="brand.css">
+  <script defer src="site-config.js"></script>
+  <script defer src="almaty-rates.js"></script>
+  <script defer src="pricing.js"></script>
+  <script defer src="boom-rates.js"></script>
+  <script defer src="calculator-config.js"></script>
+  <script defer src="calculator-model.js"></script>
+  <script defer src="calculator-visuals.js"></script>
+  <script defer src="advisor-knowledge.js"></script>
+  <script defer src="calculator.js"></script>
+</head>
+<body class="uc">
+  <header class="uc-header">
+    <a class="uc-logo" href="index.html" aria-label="URBANLOCK, главная страница">URBAN<span>LOCK</span></a>
+    <a href="catalog.html">Каталог</a>
+    <span>Алматы</span>
+  </header>
+  <main class="uc-main">
+    <h1 id="uc-title">Выберите тип ворот или оборудования</h1>
+    <div id="uc-categories" class="uc-categories">
+      <a class="uc-category" href="calculator.html?family=sectional&amp;mode=custom"><strong>Гаражные секционные ворота</strong><span>Подобрать по размерам</span></a>
+      <a class="uc-category" href="calculator.html?family=industrial&amp;mode=custom"><strong>Промышленные ворота</strong><span>Подобрать по размерам</span></a>
+      <a class="uc-category" href="calculator.html?family=panoramic&amp;mode=custom"><strong>Панорамные ворота</strong><span>Подобрать по размерам</span></a>
+      <a class="uc-category" href="calculator.html?family=sliding&amp;mode=custom"><strong>Откатные ворота</strong><span>Подобрать по размерам</span></a>
+      <a class="uc-category" href="calculator.html?family=swing&amp;mode=custom"><strong>Распашные ворота</strong><span>Подобрать по размерам</span></a>
+      <a class="uc-category" href="calculator.html?family=rolling&amp;mode=custom"><strong>Роллетные ворота</strong><span>Подобрать комплектацию</span></a>
+      <a class="uc-category" href="calculator.html?family=fire&amp;mode=custom"><strong>Противопожарные ворота</strong><span>Подобрать исполнение</span></a>
+      <a class="uc-category" href="calculator.html?family=fast&amp;mode=custom"><strong>Скоростные ворота</strong><span>Подобрать исполнение</span></a>
+      <a class="uc-category" href="calculator.html?family=boom"><strong>Шлагбаумы</strong><span>Выбрать модель</span></a>
+      <a class="uc-category" href="calculator.html?family=automatic"><strong>Автоматические блокираторы</strong><span>Выбрать модель</span></a>
+      <a class="uc-category" href="calculator.html?family=manual"><strong>Механические блокираторы</strong><span>Выбрать модель</span></a>
+      <a class="uc-category" href="calculator.html?family=barrier"><strong>Парковочные барьеры</strong><span>Выбрать модель</span></a>
+      <a class="uc-category" href="calculator.html?family=accessories"><strong>Автоматика и аксессуары</strong><span>Выбрать оборудование</span></a>
+    </div>
+    <section id="uc-workspace" hidden>
+      <div class="uc-modes">
+        <a href="calculator.html">← К оборудованию</a>
+        <div id="uc-modes"></div>
+      </div>
+      <div class="uc-layout">
+        <aside class="uc-aside" aria-label="Вид и стоимость выбранной комплектации">
+          <div class="uc-preview" id="uc-preview">
+            <div class="uc-preview-heading"><div id="uc-view" class="uc-tabs" aria-label="Вид оборудования"></div>
+              <button id="uc-enlarge" type="button" aria-label="Увеличить текущий вид" title="Увеличить текущий вид">⤢</button>
+            </div>
+            <canvas id="uc-drawing" width="840" height="540" role="img"></canvas>
+            <img id="uc-photo" alt="" hidden>
+            <p id="uc-caption"></p>
+            <div id="uc-components" class="uc-components"></div>
+            <p id="uc-component-note" class="uc-component-note" hidden></p>
+          </div>
+          <div class="uc-estimate">
+            <button type="button" id="uc-mini" aria-label="Показать крупную схему" hidden><canvas width="840" height="540" aria-hidden="true"></canvas></button>
+            <div class="uc-total" role="status" aria-atomic="true"><span id="uc-price-label">Стоимость оборудования</span><strong id="uc-price">По запросу</strong></div>
+            <p id="uc-note"></p>
+            <details id="uc-price-details"><summary>Из чего складывается цена</summary><dl id="uc-breakdown"></dl></details>
+          </div>
+        </aside>
+        <section class="uc-config" aria-labelledby="uc-stage">
+          <ol id="uc-steps"></ol>
+          <h2 id="uc-stage" tabindex="-1"></h2>
+          <div id="uc-controls"></div>
+          <div class="uc-actions">
+            <button type="button" id="uc-back">Назад</button>
+            <button type="button" id="uc-next">Далее</button>
+            <a id="uc-contact" rel="noopener" target="_blank">Запросить расчёт</a>
+          </div>
+          <div class="uc-contact-actions">
+            <button type="button" id="uc-share">Поделиться</button>
+            <span id="uc-shared" role="status"></span>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <dialog id="uc-viewer" aria-labelledby="uc-viewer-title">
+    <div class="uc-viewer-heading"><h2 id="uc-viewer-title">Вид оборудования</h2><form method="dialog"><button autofocus>Закрыть</button></form></div>
+    <canvas id="uc-viewer-drawing" width="840" height="540" role="img"></canvas>
+    <img id="uc-viewer-photo" alt="" hidden>
+    <p id="uc-viewer-caption"></p>
+  </dialog>
+</body>
+</html>

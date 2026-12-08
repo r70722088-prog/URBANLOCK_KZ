@@ -8,9 +8,9 @@
       subtitle: 'Подъёмная секционная система',
       note: 'Полотно плавно уходит под потолок, освобождая проезд.',
       image: 'assets/alutech-21122.webp',
-      aperture: 'left:34%;top:27%;width:50%;height:48%',
+      aperture: 'left:32%;top:34%;width:52%;height:34%',
       kind: 'door',
-      zone: 'left:36%;top:26%;width:50%;height:45%',
+      zone: 'left:32%;top:34%;width:52%;height:34%',
       url: 'gates.html'
     },
     boom: {
@@ -48,7 +48,7 @@
       <img class="yard-overview-photo" src="assets/urbanlock-entrance-hero.webp" alt="Современный дом с автоматическими воротами и шлагбаумом" fetchpriority="high">
       <div class="yard-overview-wash" aria-hidden="true"></div>
       <span class="yard-overview-label"><i></i> УМНЫЙ ДВОР · URBANLOCK</span>
-      <p class="yard-overview-hint">Нажмите на ворота или шлагбаум</p>
+      <p class="yard-overview-hint">Нажмите на оборудование, чтобы приблизить</p>
       <button class="yard-zone yard-zone-gate" data-yard-item="gate" aria-label="Открыть обзор гаражных ворот"></button>
       <button class="yard-zone yard-zone-boom" data-yard-item="boom" aria-label="Открыть обзор шлагбаума"></button>
       <button class="yard-zone yard-zone-lock" data-yard-item="lock" aria-label="Открыть обзор блокиратора"></button>

@@ -331,3 +331,13 @@ footer { background: #0e1913; }
   .nav-inner .btn-wa-nav { font-size: 11px; padding: 8px; }
   .sticky-wa .sticky-wa-btn,.sticky-wa .ul-calculator-float { width: 43px; height: 43px; }
 }
+
+
+/* Keep the home catalogue in the same dark brand palette. */
+.brand-equipment { background: var(--brand-night); color: var(--brand-ink); }
+.brand-product { background: var(--brand-panel); border-color: var(--brand-border); }
+.brand-product-image { background: var(--brand-raised); }
+.brand-product-name h3 { color: var(--brand-ink); }
+.brand-product-name span { color: var(--brand-accent); }
+.brand-product-types a { color: var(--brand-muted); text-decoration-color: var(--brand-border); }
+.brand-product-types a:hover { color: var(--brand-accent); }

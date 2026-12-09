@@ -38,3 +38,5 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

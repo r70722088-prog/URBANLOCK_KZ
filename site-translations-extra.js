@@ -500,10 +500,12 @@
     const lang = param || stored || (browser === 'kk' ? 'kz' : browser) || document.documentElement.lang || 'ru';
     return lang === 'kk' ? 'kz' : ['kz','en'].includes(lang) ? lang : 'ru';
   }
-  function translatePage(lang = currentLang()) {
+  function translatePage(lang = currentLang(), scope = document.body) {
     if (applying || !document.body) return;
     applying = true;
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    scope = scope?.nodeType === Node.TEXT_NODE ? scope.parentElement : scope;
+    if (!scope) { applying = false; return; }
+    const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
     for (const node of nodes) {
@@ -527,7 +529,10 @@
       else if (lang === 'kz' && parent.closest('[data-i18n],[data-i18n-html]')) output = polish(node.nodeValue, lang);
       if (output !== node.nodeValue) node.nodeValue = output;
     }
-    for (const element of document.querySelectorAll('[placeholder],[title],[aria-label],[alt]')) {
+    const attributeElements = [];
+    if (scope.matches?.('[placeholder],[title],[aria-label],[alt]')) attributeElements.push(scope);
+    attributeElements.push(...scope.querySelectorAll('[placeholder],[title],[aria-label],[alt]'));
+    for (const element of attributeElements) {
       if (element.matches('[data-i18n-placeholder],[data-i18n-label]')) continue;
       let values = attributeOriginals.get(element);
       if (!values) { values = new Map(); attributeOriginals.set(element, values); }
@@ -540,13 +545,13 @@
         if (element.getAttribute(attr) !== output) element.setAttribute(attr, output);
       }
     }
-    const title = document.querySelector('title');
+    const title = scope === document.body ? document.querySelector('title') : null;
     if (title) {
       if (!title.dataset.urbanlockOriginal) title.dataset.urbanlockOriginal = title.textContent;
       const translated = lang === 'ru' ? title.dataset.urbanlockOriginal : translatePattern(title.dataset.urbanlockOriginal.trim(), lang);
       if (translated) title.textContent = polish(translated, lang);
     }
-    for (const meta of document.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[property="og:title"]')) {
+    for (const meta of scope === document.body ? document.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[property="og:title"]') : []) {
       if (!meta.dataset.urbanlockOriginal) meta.dataset.urbanlockOriginal = meta.getAttribute('content') || '';
       const source = meta.dataset.urbanlockOriginal;
       const translated = lang === 'ru' ? source : translatePattern(source.trim(), lang);
@@ -577,7 +582,20 @@
     const button = event.target.closest('.lang-btn[data-lang]');
     if (button) queueMicrotask(() => translatePage(button.dataset.lang));
   });
-  new MutationObserver(() => translatePage(currentLang())).observe(document.documentElement, {subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label','alt']});
+  let translationTimer = 0;
+  const pendingRoots = new Set();
+  new MutationObserver(records => {
+    for (const record of records) for (const node of record.addedNodes) {
+      if (node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.TEXT_NODE) pendingRoots.add(node);
+    }
+    if (!pendingRoots.size || translationTimer) return;
+    translationTimer = window.setTimeout(() => {
+      translationTimer = 0;
+      const lang = currentLang();
+      for (const root of pendingRoots) translatePage(lang, root);
+      pendingRoots.clear();
+    }, 120);
+  }).observe(document.body, {subtree:true,childList:true});
   window.translateUrbanlockText = translatePage;
   window.polishUrbanlockTranslation = polish;
   window.translateUrbanlockValue = (value, lang = currentLang()) => {

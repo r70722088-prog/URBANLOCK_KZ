@@ -629,10 +629,7 @@ function setLang(lang) {
 
 // Helper to get translation
 function t(key) {
-  const value = I18N[CURRENT_LANG][key] || I18N.ru[key] || key;
-  return typeof window.polishUrbanlockTranslation === 'function'
-    ? window.polishUrbanlockTranslation(value, CURRENT_LANG)
-    : value;
+  return I18N[CURRENT_LANG][key] || I18N.ru[key] || key;
 }
 
 // Initialize on load
@@ -1004,15 +1001,10 @@ const PRODUCTS_I18N = {
 // Helper to get language-aware product field value
 function pField(p, id, field) {
   const lang = CURRENT_LANG;
-  let value;
   if (lang !== 'ru' && PRODUCTS_I18N[lang] && PRODUCTS_I18N[lang][id] && PRODUCTS_I18N[lang][id][field] !== undefined) {
-    value = PRODUCTS_I18N[lang][id][field];
-  } else {
-    value = p[field];
+    return PRODUCTS_I18N[lang][id][field];
   }
-  return typeof window.translateUrbanlockValue === 'function'
-    ? window.translateUrbanlockValue(value, lang)
-    : value;
+  return p[field];
 }
 
 // Track currently open product to refresh on language change
@@ -1180,26 +1172,18 @@ function sendProjectQuote() {
   const spots = document.getElementById('proj-spots').value.trim();
   const desc = document.getElementById('proj-desc').value.trim();
 
-  const lang = CURRENT_LANG || 'ru';
-  const copy = {
-    ru: { name:'Имя', phone:'Телефон', object:'Тип объекта', spots:'Количество мест', desc:'Описание', hello:'Здравствуйте! Заявка на расчёт проекта с сайта Urban Lock', close:'Прошу подготовить коммерческое предложение.', requiredName:'Пожалуйста, укажите имя', requiredPhone:'Пожалуйста, укажите номер телефона', invalid:'Укажите корректный телефон: от 10 до 15 цифр.' },
-    kz: { name:'Аты-жөні', phone:'Телефон', object:'Нысан түрі', spots:'Тұрақ орындарының саны', desc:'Сипаттама', hello:'Сәлеметсіз бе! Urban Lock сайтынан жоба есебіне өтінім', close:'Коммерциялық ұсыныс дайындауыңызды сұраймын.', requiredName:'Атыңызды көрсетіңіз', requiredPhone:'Телефон нөмірін көрсетіңіз', invalid:'Телефон нөмірін дұрыс енгізіңіз: 10–15 сан болуы керек.' },
-    en: { name:'Name', phone:'Phone', object:'Site type', spots:'Number of spaces', desc:'Description', hello:'Hello! Project estimate request from the Urban Lock website', close:'Please prepare a commercial proposal.', requiredName:'Please enter your name', requiredPhone:'Please enter your phone number', invalid:'Enter a valid phone number with 10 to 15 digits.' }
-  }[lang] || null;
-  const L = copy || { name:'Имя', phone:'Телефон', object:'Тип объекта', spots:'Количество мест', desc:'Описание', hello:'Здравствуйте! Заявка на расчёт проекта с сайта Urban Lock', close:'Прошу подготовить коммерческое предложение.', requiredName:'Пожалуйста, укажите имя', requiredPhone:'Пожалуйста, укажите номер телефона', invalid:'Укажите корректный телефон: от 10 до 15 цифр.' };
+  if (!name) { alert('Пожалуйста, укажите имя'); document.getElementById('proj-name').focus(); return; }
+  if (!phone) { alert('Пожалуйста, укажите номер телефона'); document.getElementById('proj-phone').focus(); return; }
 
-  if (!name) { alert(L.requiredName); document.getElementById('proj-name').focus(); return; }
-  if (!phone) { alert(L.requiredPhone); document.getElementById('proj-phone').focus(); return; }
+  let message = 'Здравствуйте! Заявка на расчёт проекта с сайта Urban Lock\n\n';
+  message += '👤 Имя: ' + name + '\n';
+  message += '📞 Телефон: ' + phone + '\n';
+  if (object) message += '🏢 Тип объекта: ' + object + '\n';
+  if (spots) message += '🅿️ Количество мест: ' + spots + '\n';
+  if (desc) message += '📝 Описание: ' + desc + '\n';
+  message += '\nПрошу подготовить коммерческое предложение.';
 
-  let message = L.hello + '\n\n';
-  message += '👤 ' + L.name + ': ' + name + '\n';
-  message += '📞 ' + L.phone + ': ' + phone + '\n';
-  if (object) message += '🏢 ' + L.object + ': ' + (window.translateUrbanlockValue ? window.translateUrbanlockValue(object, lang) : object) + '\n';
-  if (spots) message += '🅿️ ' + L.spots + ': ' + spots + '\n';
-  if (desc) message += '📝 ' + L.desc + ': ' + desc + '\n';
-  message += '\n' + L.close;
-
-  if (phone.replace(/\D/g, '').length < 10 || phone.replace(/\D/g, '').length > 15) { alert(L.invalid); return; }
+  if (phone.replace(/\D/g, '').length < 10 || phone.replace(/\D/g, '').length > 15) { alert('Укажите корректный телефон: от 10 до 15 цифр.'); return; }
   const url = 'https://wa.me/' + OWNER_WA + '?text=' + encodeURIComponent(message);
   urbanTrack('lead_draft_prepared', {form_type:'quote'});
   urbanTrack('whatsapp_click', {placement:'quote_form'});

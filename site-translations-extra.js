@@ -582,9 +582,20 @@
     const button = event.target.closest('.lang-btn[data-lang]');
     if (button) queueMicrotask(() => translatePage(button.dataset.lang));
   });
-  // Do not observe the live document: repeated DOM scans can block interaction
-  // on slower devices. Static content is translated once on load; the keyed
-  // site dictionary handles content that is rendered after language changes.
+  let translationTimer = 0;
+  const pendingRoots = new Set();
+  new MutationObserver(records => {
+    for (const record of records) for (const node of record.addedNodes) {
+      if (node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.TEXT_NODE) pendingRoots.add(node);
+    }
+    if (!pendingRoots.size || translationTimer) return;
+    translationTimer = window.setTimeout(() => {
+      translationTimer = 0;
+      const lang = currentLang();
+      for (const root of pendingRoots) translatePage(lang, root);
+      pendingRoots.clear();
+    }, 120);
+  }).observe(document.body, {subtree:true,childList:true});
   window.translateUrbanlockText = translatePage;
   window.polishUrbanlockTranslation = polish;
   window.translateUrbanlockValue = (value, lang = currentLang()) => {

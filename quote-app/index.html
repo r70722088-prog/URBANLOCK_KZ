@@ -39,3 +39,4 @@ function downloadDocx(){let date=new Date().toLocaleDateString('ru-RU'),client=d
 function showToast(t){let e=document.getElementById('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2600)}
 restoreDraft();renderCategories();renderProducts();renderCart();loadCatalog();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
+<script src="./catalog-fix.js"></script>

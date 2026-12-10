@@ -28,6 +28,10 @@ jobs:
             mkdir -p _site/quote-app
             rsync -a --exclude='.keep' quote-app/ _site/quote-app/
           fi
+          if [ -d accounting ]; then
+            mkdir -p _site/accounting
+            rsync -a --exclude='.keep' accounting/ _site/accounting/
+          fi
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

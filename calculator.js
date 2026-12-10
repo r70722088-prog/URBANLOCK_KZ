@@ -43,7 +43,7 @@
   let selected=inventoryRows.find(item=>item.id===itemFromLink) || inventoryRows[0];
   let filter='';
   const state=model.normalize(family,url.searchParams);
-  let stage=0,side=ready?'photo':'outside',highlight='';
+  let stage=0,side=ready?'photo':'outside',highlight='',lastVisualSignature='',visualChangeTimer=0,widthPreviewTimer=0,lintelMeasure='',activeOptionKey='';
   const sizes=()=>[Number(state.width),Number(state.height)];
   const fullSize=()=>sizes().every(model.dimensionValid);
   const count=()=>Number(state.quantity);
@@ -60,12 +60,28 @@
   const names=(labels,keys=Object.keys(labels))=>keys.filter(key=>labels[key]).map(key=>[key,labels[key]]);
   const colorPairs=keys=>[...new Set(keys)].filter(key=>colors[key]).map(key=>[key,colors[key][0]]);
   const partMessages={
-    panel:'Профиль и цвет меняются на схеме при выборе полотна.',
-    mount:'Боковой вид показывает, куда уходит полотно. Подъём подбирается по перемычке и месту над проёмом.',
-    control:'Здесь показан узел управления. Место привода и подключение уточняются при замере.',
-    box:'Цвет и форма короба показаны на схеме сверху полотна.',
-    wicket:'Калитка позволяет пройти при закрытых воротах. Место и размер показаны схематично.',
-    glazing:'Расположение остекления и количество окон показаны схематично.'
+    panel:'На полотне меняются рельеф, количество видимых секций и фактура. Выбранный тип указан в подписи.',
+    mount:'Боковой вид показывает выбранную траекторию полотна и положение направляющих. Монтажный размер проверяется по замеру.',
+    control:'На виде изнутри отображаются привод и его соединение с полотном. Точную модель привода подтверждает расчёт.',
+    box:'На схеме меняются цвет и форма короба, а также точка установки полотна.',
+    wicket:'На полотне показана встроенная дверь с фактической относительно проёма шириной и порогом выбранного типа.',
+    glazing:'Стеклянные секции, цвет стекла, делители и число выбранных окон отображаются на полотне.',
+    frame:'Сечение рамы и заполнение отображаются на створке; введённый размер профиля подписан отдельно.',
+    direction:'Рисунок заполнения развёрнут в выбранном направлении.',
+    decorative:'Декоративный рисунок нанесён на выбранную часть полотна.',
+    emergency:'На внутренней стороне показана ручка аварийного выхода или замок выбранного типа.',
+    reduce:'На боковом виде добавлены ручная цепь и редуктор.',
+    lifting:'На внутренней стороне показан узел ручного подъёма.',
+    unlock:'На наружной стороне выделен узел разблокировки привода.',
+    lock:'На полотне показаны ручка и механическая задвижка.',
+    system_lock:'На схеме выделен узел защиты от взлома. Сертифицированный класс относится к выбранному артикулу.',
+    circuit:'Контур уплотнения выделен по периметру проёма.',
+    wet_rooms:'Это комплект покрытия и деталей для влажной среды; он указан в модели как защитная комплектация, хотя не меняет форму полотна.',
+    scratch_resistant:'Защитное покрытие обозначено в модели отдельной меткой. Сам слой не меняет геометрию ворот.',
+    tintedGlazing:'Стекло меняет оттенок по выбранной опции.',
+    glazing_1:'На стеклопакете показан одинарный слой.',
+    glazing_3:'На стеклопакете показаны три слоя.',
+    cycles:'Ресурс отображён отдельной меткой, так как число циклов не меняет внешний контур ворот.'
   };
   function seriesImage(id) {
     const title=series[id]?.split(' · ')[0];
@@ -128,17 +144,129 @@
     };
     if(text[key]?.[value])return text[key][value];
     if(key==='panel')return value==='no_panel'?'Максимум естественного света и открытый обзор. Это панорамное заполнение, поэтому меняются внешний вид и стоимость.':value.includes('alu')?'Панорамные секции пропускают дневной свет; цена зависит от площади и вида заполнения.':'Выбор профиля меняет рисунок и фактуру полотна. Теплоизоляцию определяют толщина и серия панели, а не один только рисунок.';
-    if(key==='mount')return 'Тип подъёма выбирают по высоте перемычки, потолку и препятствиям в гараже. Более дорогой вариант решает задачу нестандартного проёма, а не является универсально лучшим.';
-    if(key==='remote')return 'Пульт позволяет управлять приводом из автомобиля. Дополнительный пульт нужен ещё одному водителю или как запасной.';
+    if(key==='mount')return family==='rolling'?rollingMountInfo(value,name):'Тип монтажа выбирают по высоте перемычки, потолку и препятствиям. Более дорогой вариант решает задачу конкретного проёма, а не является универсально лучшим.';
+    if(key==='remote')return remoteInfo(value,name);
     if(key==='infill')return value==='no_fill'?'Открытая рама без заполнения. Можно подобрать собственное заполнение, но его вес и крепление должны соответствовать требованиям системы.':'Заполнение определяет приватность, внешний вид и ветровую нагрузку; совместимость проверяется для выбранной рамы.';
     if(key==='box')return 'Форма короба влияет на внешний вид и доступное место над проёмом. Выбирайте её с учётом монтажа и фасада.';
     if(key==='frame')return 'Размер рамы влияет на жёсткость и условия крепления. Автоматический подбор помогает начать с подходящего сечения по размерам.';
-    if(key==='control')return value==='manual'?'Ручное управление не требует привода и подключения к электросети.':'Электропривод открывает ворота нажатием кнопки. Стоимость зависит от совместимости привода с размерами и весом полотна.';
+    if(key==='control')return controlInfo(value,name);
     if(key==='series')return name+' — вариант конструкции с характеристиками и ценой, рассчитанными по выбранным размерам. Сравните состав и цену перед выбором.';
     if(name)return `Опция «${name}» добавляет эту функцию в комплектацию. Она повышает цену на показанную сумму; выбирайте её, если вам нужна именно эта возможность. Совместимость проверяется по размерам и конструкции.`;
     return '';
   }
-  function choice(parent,key,label,choices,showPrice=true) {
+  function controlInfo(value,name='') {
+    if(value==='manual')return 'Полотно открывают вручную. Электропривод и подключение питания не нужны.';
+    if(group.kind==='gateGarage'){
+      const area=(Number(state.width||group.size?.[0]||2700)*Number(state.height||group.size?.[1]||2400)/1e6);
+      const driveFacts=[
+        {pattern:/LG-500/i,area:8.4,note:'Базовая версия: производитель указывает упрощённый набор отдельных функций и настроек.'},
+        {pattern:/LG-600F/i,area:8.4,force:600,speed:.20},
+        {pattern:/LG-800/i,area:11.2,force:800,speed:.15},
+        {pattern:/LG-1000F/i,area:16,force:1000,speed:.20},
+        {pattern:/LG-1200/i,area:18.6,force:1200,speed:.15},
+        {pattern:/ASG600/i,area:8.4,height:2.7,force:600,speed:.07},
+        {pattern:/ASG1000/i,area:16.2,height:3.4,force:1000,speed:.06}
+      ].find(item=>item.pattern.test(name));
+      if(!driveFacts)return 'Совместимость проверяется по площади, высоте и массе сбалансированного полотна.';
+      const fitsArea=area<=driveFacts.area, fitsHeight=!driveFacts.height||Number(state.height||group.size?.[1]||2400)/1000<=driveFacts.height;
+      const sizeLine=`Площадь ${area.toFixed(2).replace('.',',')} / ${String(driveFacts.area).replace('.',',')} м² · ${fitsArea&&fitsHeight?'по размеру подходит':'нужна проверка'}${driveFacts.height?` · высота до ${String(driveFacts.height).replace('.',',')} м`:''}`;
+      const performance=[driveFacts.force?`Тяга ${driveFacts.force} Н`:null,driveFacts.speed?`Скорость ${String(driveFacts.speed).replace('.',',')} м/с*`:null].filter(Boolean).join(' · ');
+      const rail=/ременной/i.test(name)?'Ременная рейка':/цепной/i.test(name)?'Цепная рейка':'';
+      const smart=/-Sm\b/i.test(value)||/Smart/i.test(name)?'Для приложения нужен WM‑Sm':'';
+      const note=driveFacts.note?'Функций меньше':'';
+      return [sizeLine,performance,rail,smart,note].filter(Boolean).join(' · ');
+    }
+    if(['gateIndustrial','gatePanoramic'].includes(group.kind)){
+      const model=(String(name)+' '+String(value)).toUpperCase().replace(/_/g,'-');
+      const torque=model.includes('TR-3019')?30:model.includes('TR-3531')?35:model.includes('TR-5024')?50:model.includes('TR-10024')?100:model.includes('TR-13018')?130:null;
+      const door=model.includes('TR-3019')?{width:6,weight:145}:model.includes('TR-3531')?{area:12,weight:180}:model.includes('TR-5024')?{area:18,weight:260}:model.includes('TR-10024')?{area:30,weight:500}:model.includes('TR-13018')?{area:42,weight:650}:null;
+      const voltage=/400/.test(model)?'400 В · 3 фазы':/230/.test(model)?'230 В · 1 фаза':'';
+      const area=Number(state.width||w)*Number(state.height||h)/1e6;
+      const spec=door?`${door.area?`Площадь ${area.toFixed(1).replace('.',',')} / ${door.area} м²`:`Ширина до ${door.width} м`} · Масса до ${door.weight} кг · Тяга ${torque} Н·м${voltage?' · '+voltage:''}`:'Паспортный предел сверяется по модели и полотну';
+      return spec;
+    }
+    if(family==='rolling')return value==='manual'?'Ручное управление без электропривода.':`${name||'Автоматическое управление'} для подъёма роллетного полотна. Тип управления связан с выбранным монтажом и комплектом автоматики.`;
+    if(['sliding','swing'].includes(family))return `${name||'Электропривод'} перемещает створку автоматически. Список ограничен совместимыми приводами для выбранного типа ворот и размера.`;
+    return `${name||'Электропривод'} подобран для ворот этого типа. Точную модель и подключение подтвердит замерщик.`;
+  }
+  function remoteInfo(value,name='') {
+    if(value==='KU/0')return 'Проводной выключатель на стене. Подходит, если удобно запускать ворота из помещения; место установки и подключение проверяются на объекте.';
+    return `${name||'Пульт управления'} запускает привод дистанционно. Модель выбирают по совместимости с приёмником; число и назначение кнопок сверяйте по паспорту конкретного артикула.`;
+  }
+  function rollingMountInfo(value,name='') {
+    const details={out:'Короб и направляющие устанавливаются снаружи проёма; конструкция остаётся видимой на фасаде.',ins:'Система располагается внутри проёма. Перед выбором проверьте, что короб и направляющие не уменьшают нужный световой проём.',hidden:'Короб прячется в подготовленной нише. Для такого вида монтажа место под конструкцию нужно предусмотреть заранее.'};
+    return details[value]||`${name||'Вариант монтажа'} влияет на положение короба и направляющих относительно проёма.`;
+  }
+  function mountFacts(id) {
+    if(family==='sectional'){
+      const min=(state.control==='manual'?100:140);
+      const facts={
+        stnd_stnd:{label:'Пружины растяжения',description:'Пружины идут вдоль боковых направляющих; над проёмом остаётся меньше деталей.',minimum:min,diagram:'Пружинный механизм по бокам.'},
+        stnd_cls:{label:'Стандартный',description:'Балансировочный вал расположен над полотном, направляющие плавно уходят к потолку.',minimum:210,diagram:'Вал над проёмом.'},
+        low_cls:{label:'Низкий',description:'Компактная схема для гаража с небольшой перемычкой над проёмом.',minimum:min,diagram:'Низкое расположение вала.'},
+        high_cls:{label:'Высокий',description:'Полотно сначала поднимается выше проёма; вал расположен ближе к потолку.',minimum:500,diagram:'Удлинённый вертикальный участок.'}
+      };
+      return facts[id]||{label:rates.mounts[id]?.label||id,description:'Схема монтажа зависит от проёма и выбранной серии.',minimum:null,diagram:'Монтажная схема'};
+    }
+    const industrial={
+      stnd_p:{description:'Обычный горизонтальный потолок; балансировочный вал над полотном.',minimum:410},
+      low_p:{description:'Сниженная траектория для проёма с небольшой перемычкой.',minimum:state.wicket?250:230},
+      high_top_p:{description:'Удлинённый вертикальный подъём; вал закреплён высоко.',minimum:900},
+      high_low_p:{description:'Высокий подъём с валом в нижнем положении.',minimum:1795},
+      vert_low_p:{description:'Полотно поднимается почти вертикально; требуется большая свободная высота.',minimum:1795},
+      nakl_p:{description:'Направляющие повторяют наклон крыши.',minimum:490},
+      nakl_low_p:{description:'Наклонный потолок и уменьшенная высота перемычки.',minimum:275},
+      nakl_high_top_p:{description:'Наклонная траектория с высоким расположением вала.',minimum:900},
+      nakl_high_low_p:{description:'Наклонная траектория с валом в нижнем положении.',minimum:1795}
+    };
+    const item=industrial[id];
+    return item?{label:rates.mounts[id]?.label||id,...item,diagram:'Боковой разрез по выбранному варианту.'}:{label:rates.mounts[id]?.label||id,description:'Положение направляющих и вала подбирается по геометрии проёма.',minimum:null,diagram:'Монтажная схема'};
+  }
+  function mountGuide(parent) {
+    const guide=make('section','','uc-mount-guide');
+    guide.append(make('strong','Сначала проверьте место над проёмом'),make('p','H — свободная высота от верхнего края проёма до потолка. Также нужны глубина гаража и свободные боковые стены. Если не уверены в размере, пропустите поле — монтаж подтвердит специалист по фото и замеру.'));
+    const sketch=make('div','','uc-mount-sketch');
+    sketch.innerHTML='<svg viewBox="0 0 640 205" role="img" aria-label="Боковой разрез: высота перемычки H, высота проёма RM, глубина помещения ET"><defs><linearGradient id="mount-wall" x2="0" y2="1"><stop stop-color="#718078"/><stop offset="1" stop-color="#34433a"/></linearGradient></defs><path d="M96 24H614M96 24V186M96 105V186M96 186H614" fill="none" stroke="#a8b6aa" stroke-width="10" stroke-linecap="round"/><path d="M84 105H145V177Q145 183 153 183H460" fill="none" stroke="#dce8d8" stroke-width="5"/><path d="M99 108H138M99 181H142" stroke="#9fd49b" stroke-width="3"/><path d="M60 24V105M54 24H66M54 105H66" stroke="#b8e9a8" stroke-width="2"/><path d="M42 27L60 24L57 42M42 102L60 105L57 87" fill="none" stroke="#b8e9a8" stroke-width="2"/><text x="36" y="72" fill="#e8f1e4" font-size="15" font-weight="700">H</text><path d="M75 105V186M69 105H81M69 186H81" stroke="#d0dfce" stroke-width="2"/><text x="52" y="151" fill="#e8f1e4" font-size="14" font-weight="700">RM</text><path d="M153 55H470M153 49V61M470 49V61" stroke="#d0dfce" stroke-width="2"/><text x="300" y="46" fill="#e8f1e4" font-size="14" font-weight="700">ET · глубина помещения</text><rect x="96" y="24" width="518" height="12" rx="4" fill="url(#mount-wall)" opacity=".8"/><circle cx="146" cy="105" r="6" fill="#b8e9a8"/><text x="176" y="131" fill="#aebcaf" font-size="12">Боковая схема ворот</text></svg>';
+    const input=make('input');input.type='number';input.min='0';input.max='3000';input.inputMode='numeric';input.value=lintelMeasure;input.placeholder='Например, 210';
+    input.setAttribute('aria-label','Высота перемычки H в миллиметрах');
+    const field=make('label','Высота перемычки H, мм','uc-mount-measure');field.append(input);
+    const note=make('small','Число необязательно. Подсказка сравнит его с минимальным значением для выбранного монтажа.','uc-mount-measure-note');
+    input.addEventListener('input',()=>{lintelMeasure=input.value;refreshMountFit(parent);side='mount';highlight='mount';preview();});
+    guide.append(sketch,field,note);parent.append(guide);
+  }
+  function refreshMountFit(root) {
+    const value=Number(lintelMeasure);
+    root.querySelectorAll('[data-mount-id]').forEach(button=>{
+      const facts=mountFacts(button.dataset.mountId),badge=button.querySelector('.uc-mount-fit');
+      if(!badge)return;
+      const minimum=facts.minimum;
+      const passes=value>0&&minimum!==null&&value>=minimum;
+      badge.textContent=value>0?(minimum===null?'Требует проверки':passes?'Подходит по H':'Ниже минимума H'):(minimum===null?'Нужен замер':`От ${minimum} мм`);
+      button.classList.toggle('is-fit',passes);button.classList.toggle('is-below',value>0&&minimum!==null&&!passes);
+      badge.classList.toggle('is-fit',passes);badge.classList.toggle('is-below',value>0&&minimum!==null&&!passes);
+    });
+  }
+  function mountChoice(parent,mounts) {
+    mountGuide(parent);
+    const experience={inline:true,describe:(id)=>mountFacts(id).description,mount:true};
+    const pairs=Object.entries(mounts);
+    if(!['industrial','panoramic'].includes(family)){
+      choice(parent,'mount','Выберите тип монтажа',pairs,true,experience);refreshMountFit(parent);return;
+    }
+    const groups=[
+      {title:'Потолок ровный',ids:['stnd_p','low_p','high_top_p','high_low_p']},
+      {title:'Вертикальный подъём',ids:['vert_low_p']},
+      {title:'Потолок наклонный',ids:['nakl_p','nakl_low_p','nakl_high_top_p','nakl_high_low_p']}
+    ].map((section,index)=>({...section,items:pairs.filter(([id])=>section.ids.includes(id)),index})).filter(section=>section.items.length);
+    const selectedGroup=groups.find(section=>section.items.some(([id])=>id===state.mount));
+    for(const section of groups){
+      const details=make('details','', 'uc-mount-group');details.open=selectedGroup?selectedGroup===section:section.index===0;
+      details.append(make('summary',`${section.title} · ${section.items.length} вариантов`));
+      choice(details,'mount',section.title,section.items,true,experience);parent.append(details);
+    }
+    refreshMountFit(parent);
+  }
+  function choice(parent,key,label,choices,showPrice=true,experience={}) {
     if (!choices.length) return;
     const field=make('fieldset','','uc-field');
     field.append(make('legend',label));
@@ -155,7 +283,7 @@
         swatch.style.backgroundColor=colors[value]?.[1];
         button.append(swatch);
       } else if (['mount','panel','infill','control','box','remote'].includes(key)) {
-        button.append(visuals.tile(key,value,group.shape,state));
+        button.append(visuals.tile(key,value,group.shape,state,family));
       } else if (key==='series') {
         const example=seriesImage(value);
         if (example) {
@@ -167,19 +295,28 @@
       button.append(make('span',name));
       const draft=changed(key,value);
       if (showPrice) button.append(make('small',active ? 'Выбрано' : alternative(draft)));
+      if(experience.mount){button.dataset.mountId=value;button.append(make('small','','uc-mount-fit'));}
       button.addEventListener('click',()=>{
         Object.assign(state,draft);
         highlight='';
         if (key==='mount') {side='mount';highlight='mount';}
-        if (['control','inside'].includes(key)) side='inside';
-        if (['color','series','panel','infill','box','boxColor','remote'].includes(key)) side='outside';
+        if (['control','inside'].includes(key)) {side='inside';highlight='control';}
+      if(key==='inside'){side='inside';highlight='color';}
+      if (['color','series','panel','infill','direction','box','boxColor','remote'].includes(key)) side='outside';
         render();
         [...$('controls').querySelectorAll('[data-choice]')].find(n=>n.dataset.choice===button.dataset.choice)?.focus({preventScroll:true});
       });
-      const why=whyFor(key,value,name);
+      const why=experience.describe?experience.describe(value,name):whyFor(key,value,name);
       if(why){
-        const wrap=make('div','','uc-choice-wrap'),details=make('details','','uc-why'),summary=make('summary','Почему это лучше?'),copy=make('p',why);
-        wrap.append(button);details.append(summary,copy);wrap.append(details);grid.append(wrap);
+        const wrap=make('div','','uc-choice-wrap');wrap.append(button);
+        if(experience.inline&&experience.facts){
+          const facts=make('div','','uc-choice-facts');
+          for(const fact of why.split(' · ').filter(Boolean))facts.append(make('span',fact));
+          wrap.append(facts);
+        }
+        else if(experience.inline)wrap.append(make('p',why,'uc-choice-description'));
+        else{const details=make('details','','uc-why'),summary=make('summary','Почему это лучше?'),copy=make('p',why);details.append(summary,copy);wrap.append(details);}
+        grid.append(wrap);
       } else grid.append(button);
     }
     field.append(grid);
@@ -194,50 +331,63 @@
       field.append(wrapper);
     }
     parent.append(field);
+    if(experience.mount)refreshMountFit(parent);
   }
 
-  function optionRow(container,key,label,options,counted=false) {
-    const field=make('label',label,'uc-extra');
-    const select=make('select');
-    select.setAttribute('aria-label',label);
+  function optionIntro(key) {
+    return ({
+      painting_frame:'Меняет цвет металлической рамы вокруг ворот.',painting_profiles:'Подбирает цвет профилей встроенной калитки отдельно от полотна.',
+      wicket:'Отдельная дверь для входа без подъёма всего полотна.',painting_panels:'Покраска полотна или индивидуальный рисунок.',emergency:'Способ выйти или разблокировать ворота при отключении питания.',
+      lock:'Механическое запирание полотна.',system_lock:'Дополнительная защита, если она предусмотрена выбранной серией.',lifting:'Ручной подъём полотна при отключении автоматики.',reduce:'Цепной редуктор для ручного подъёма тяжёлого полотна.',unlock:'Разблокировка привода снаружи, когда внутрь нельзя попасть.',
+      panoramic_window:'Стеклянная секция на полотне; добавляет свет и меняет внешний вид.',window:'Размер окна и их количество влияют на рисунок ворот и стоимость.',grates:'Решётки для вентиляции закрытого помещения.',decorative:'Декоративный мотив на полотне.',handle:'Ручка для ручного открывания.',hangers:'Подвесы и крепления направляющих.',
+      wet_rooms:'Комплект для условий повышенной влажности; точную среду и химические воздействия нужно сверить со спецификацией.',scratch_resistant:'Дополнительная стойкость поверхности к царапинам.',tintedGlazing:'Меняет оттенок стекла и степень прозрачности.',glazing_1:'Одинарное остекление.',glazing_3:'Многослойное остекление; состав зависит от артикула.',circuit:'Дополнительный контур уплотнения.',
+      support_frame:'Усиливает раму ворот.',holding_post:'Опорная стойка для закрытого положения створки.',split:'Диагональный раскос для жёсткости створки.',chambers:'Столб притвора у края проёма.'
+    })[key]||`Выберите, нужна ли вам опция «${label}». Сумма доплаты и изменение схемы появятся сразу после выбора.`;
+  }
+  function optionRow(container,key,label,options,counted=false,firstOption=false) {
+    const selected=options.find(([id])=>id===state[key]);
+    const firstSelected=(group.options||[]).find(id=>state[id]);
+    const card=make('details','','uc-option-group');
+    card.open=activeOptionKey?activeOptionKey===key:firstSelected?firstSelected===key:firstOption;
+    const header=make('summary','','uc-option-summary');
+    header.append(make('strong',label),make('span',selected?selected[1]:'Не выбрано','uc-option-state'));
+    const body=make('div','','uc-option-body');
+    body.append(make('p',optionIntro(key),'uc-option-intro'));
+    const content=make('div','','uc-option-content');
+    const select=make('select');select.setAttribute('aria-label',label);
     select.append(new Option('Без опции',''));
     for (const [id,name] of options) {
       const cost=alternative(changed(key,id));
       select.append(new Option(name+' · '+(state[key]===id?'выбрано':cost),id));
     }
-    if (state[key] && !options.some(([id])=>id===state[key])) {
-      const pending=new Option('Ранее выбрано · проверить совместимость',state[key]);
-      select.append(pending);
+    if (state[key] && !options.some(([id])=>id===state[key])) select.append(new Option('Ранее выбрано · проверить совместимость',state[key]));
+    select.value=state[key]||'';select.disabled=!options.length&&!state[key];
+    if(select.disabled)select.options[0].textContent='Нет совместимых вариантов при текущих параметрах';
+    select.addEventListener('change',()=>{Object.assign(state,changed(key,select.value));side=['emergency','lock','system_lock','lifting','reduce'].includes(key)?'inside':key==='hangers'?'mount':'outside';highlight=key;activeOptionKey=key;render();});
+    const visual=make('div','','uc-option-preview');
+    if(options.length){
+      const previewId=state[key]||options[0][0];
+      visual.append(visuals.tile(key,previewId,group.shape,state,family));
+      visual.append(make('small',state[key]?'Так опция отмечена на модели':'Пример выбранного элемента'));
+    }else visual.append(make('span','Совместимых вариантов пока нет','uc-option-none'));
+    const controls=make('div','','uc-option-select-wrap');
+    controls.append(make('label','Вариант комплектации','uc-option-label'),select);
+    if(state[key]){
+      const current=quote(),without=quote(changed(key,''));
+      const amount=current&&without&&!current.pending.some(item=>!without.pending.includes(item))?delta(current.price-without.price):'Цена уточняется';
+      controls.append(make('strong','Доплата: '+amount,'uc-option-price'));
     }
-    select.value=state[key] || '';
-    select.disabled=!options.length && !state[key];
-    if (select.disabled) select.options[0].textContent='Недоступно при этих параметрах';
-    select.addEventListener('change',()=> { Object.assign(state,changed(key,select.value)); side='outside'; render(); });
-    const art=['wicket','panoramic_window','window'].includes(key) && options.length ? visuals.tile(key,state[key]||options[0][0],group.shape,state) : null;
-    if (art) {
-      field.classList.add('uc-extra-kit');
-      field.append(art);
+    const selectedName=selected?.[1]||label;
+    const why=state[key]?whyFor(key,state[key],selectedName):'';
+    controls.append(make('p',why||'После выбора схема ворот и расчёт обновятся.','uc-option-explain'));
+    content.append(visual,controls);body.append(content);
+    if(counted&&state[key]&&rates.gateOptions[state[key]]?.counted){
+      const countField=make('label','Количество · '+label,'uc-input'),countSelect=make('select');
+      for(let n=1;n<=4;n++)countSelect.append(new Option(n+' шт.',String(n)));
+      countSelect.value=state[key+'Qty']||'1';countSelect.addEventListener('change',()=>{state[key+'Qty']=countSelect.value;activeOptionKey=key;highlight=key;render();});
+      countField.append(countSelect);body.append(countField);
     }
-    field.append(select);
-    if (state[key]) {
-      const current=quote(), without=quote(changed(key,''));
-      const amount=current && without && !current.pending.some(label=>!without.pending.includes(label)) ?
-        delta(current.price-without.price) : 'Цена по запросу';
-      field.append(make('small',amount,'uc-option-price'));
-    }
-    container.append(field);
-    const selectedName=options.find(([id])=>id===state[key])?.[1];
-    const why=whyFor(key,state[key],selectedName||label);
-    if(state[key]&&why){const info=make('details','','uc-why uc-extra-why');info.append(make('summary','Зачем эта опция?'),make('p',why));container.append(info);}
-    if (counted && state[key] && rates.gateOptions[state[key]]?.counted) {
-      const countField=make('label','Количество · '+label,'uc-input');
-      const countSelect=make('select');
-      for (let n=1;n<=4;n++) countSelect.append(new Option(n+' шт.',String(n)));
-      countSelect.value=state[key+'Qty'] || '1';
-      countSelect.addEventListener('change',()=>{state[key+'Qty']=countSelect.value;render();});
-      countField.append(countSelect);
-      container.append(countField);
-    }
+    card.append(header,body);container.append(card);
   }
   function numeric(container,key,label,max) {
     const wrapper=make('label',label,'uc-input');
@@ -247,7 +397,13 @@
     input.min='1';
     input.max=String(max);
     input.value=state[key];
-    input.addEventListener('input',()=>{state[key]=input.value;update();});
+    input.addEventListener('input',()=>{
+      state[key]=input.value;
+      if(key==='width'||key==='height'){
+        update(true);window.clearTimeout(widthPreviewTimer);widthPreviewTimer=window.setTimeout(()=>{widthPreviewTimer=0;preview();},140);
+      }else update();
+    });
+    if(key==='width'||key==='height')input.addEventListener('change',()=>{window.clearTimeout(widthPreviewTimer);widthPreviewTimer=0;update();});
     wrapper.append(input);
     container.append(wrapper);
   }
@@ -322,7 +478,7 @@
 
   function stageControls(parent,title) {
     const [w,h]=sizes();
-    const options=(key,labels,keys,show=true)=>choice(parent,key,fieldnames[key],names(labels,keys),show);
+    const options=(key,labels,keys,show=true,experience={})=>choice(parent,key,fieldnames[key],names(labels,keys),show,experience);
     const palette=(key,values)=>choice(parent,key,fieldnames[key],colorPairs(values));
     if (title==='Модель') { if (family==='boom') boomChoices(parent); else listProducts(parent); }
     if (title==='Размеры') {
@@ -362,19 +518,19 @@
     if (title==='Монтаж') {
       const ids=rates.gates[state.series]?.flatMap(entry=>entry.mounts) || [];
       const mounts=Object.fromEntries(ids.filter(id=>rates.mounts[id]?.factor).map(id=>[id,rates.mounts[id].label]));
-      options('mount',mounts);
-      if (family!=='sectional') options('cycles',{'25000':'25 000','35000':'35 000','50000':'50 000','75000':'75 000','100000':'100 000'});
-      if (family==='sectional') parent.append(make('p','Калитка недоступна с пружинами растяжения. Монтаж, доставка и замер рассчитываются отдельно.','uc-help'));
+      mountChoice(parent,mounts);
+      if (family!=='sectional') options('cycles',{'25000':'25 000','35000':'35 000','50000':'50 000','75000':'75 000','100000':'100 000'},undefined,true,{inline:true,describe:(value)=>value==='25000'?'Базовый ресурс для редкого использования. Более высокий ресурс выбирают при частых циклах; точное соответствие режиму сверяется со специалистом.':'Повышенный ресурс пружин для более частого открывания. Укажите примерное число циклов в день для окончательного подбора.'});
+      if (family==='sectional') parent.append(make('p','Встроенная калитка совместима не со всеми схемами монтажа. Итоговую возможность подтвердят по размерам проёма и выбранной комплектации.','uc-help'));
     }
     if (title==='Управление') {
       if (group.kind) {
         const controls=[['manual','Ручное'],...price.driveChoices(group.kind,w,h,state).map(([key,item])=>[key,item.label])];
         if (!controls.some(([key])=>key===state.control)) controls.push([state.control,'Ранее выбранный привод · нужна проверка']);
-        choice(parent,'control',fieldnames.control,controls);
+        choice(parent,'control',fieldnames.control,controls,true,{inline:true,facts:true,describe:controlInfo});
       } else if (family==='rolling') {
-        options('control',rollControls);
-        if (state.control!=='manual') options('remote',{'AT-1(S)':'Пульт AT-1(S)','AT-15(S)':'Пульт AT-15(S)','AT-4L':'Пульт AT-4L','KU/0':'Проводной выключатель KU/0'});
-      } else options('control',{manual:'Ручное',...(family==='sliding'?price.slideDrives:price.swingDrives)});
+        options('control',rollControls,undefined,true,{inline:true,describe:controlInfo});
+        if (state.control!=='manual') options('remote',{'AT-1(S)':'Пульт AT-1(S)','AT-15(S)':'Пульт AT-15(S)','AT-4L':'Пульт AT-4L','KU/0':'Проводной выключатель KU/0'},undefined,true,{inline:true,describe:remoteInfo});
+      } else options('control',{manual:'Ручное',...(family==='sliding'?price.slideDrives:price.swingDrives)},undefined,true,{inline:true,describe:controlInfo});
     }
     if (title==='Рама и заполнение') {
       options('frame',{auto:'Подобрать по размеру','68':'68 мм','96':'96 мм'});
@@ -384,7 +540,7 @@
     }
     if (title==='Серия и монтаж') {
       options('series',series,['AR/555N','PD/77']);
-      options('mount',rollMounts);
+      options('mount',rollMounts,undefined,true,{inline:true,describe:rollingMountInfo});
     }
     if (title==='Цвет и короб') {
       options('box',boxNames);
@@ -393,10 +549,18 @@
     }
     if (title==='Опции') {
       const list=make('div','','uc-extras');
-      for (const key of group.options) {
+      const optionGroups=[
+        {title:'Вход и ручное управление',help:'Для прохода пешком, разблокировки или подъёма ворот вручную.',keys:['wicket','emergency','lifting','reduce','unlock','handle']},
+        {title:'Защита и запирание',help:'Механическое запирание и дополнительные элементы защиты.',keys:['lock','system_lock']},
+        {title:'Свет и вентиляция',help:'Остекление, окна и приток воздуха в помещение.',keys:['panoramic_window','window','grates','tintedGlazing','glazing_1','glazing_3']},
+        {title:'Внешний вид и покрытие',help:'Цветовые решения, декоративные элементы и специальные покрытия.',keys:['painting_frame','painting_profiles','painting_panels','decorative','wet_rooms','scratch_resistant','circuit']},
+        {title:'Крепление и усиление',help:'Подвесы, опоры и элементы жёсткости конструкции.',keys:['hangers','support_frame','holding_post','split','chambers']}
+      ];
+      let firstOption=true;
+      const availableOptions=(key)=>{
         if (group.kind) {
           const available=Object.entries(rates.gateOptions).filter(([,option])=>option.group===key && price.gateOptionAvailable(option,group.kind,state,w,h));
-          optionRow(list,key,gateOptions[key],available.map(([id,item])=>[id,item.name]),true);
+          return available.map(([id,item])=>[id,item.name]);
         } else {
           const current=quote();
           let available=Object.entries(rates.entryOptions).filter(([,item])=>item.group===key);
@@ -404,8 +568,20 @@
           if (key==='holding_post') available=available.slice(0,1);
           if (key==='wicket' && (current?.frame!=='96' || state.infill!=='panel' || state.control!=='manual')) available=[];
           if (key==='split' && !state.holding_post) available=[];
-          optionRow(list,key,orderNames[key],available.map(([id,item])=>[id,item.label]));
+          return available.map(([id,item])=>[id,item.label]);
         }
+      };
+      for(const category of optionGroups){
+        const keys=category.keys.filter(key=>group.options.includes(key));
+        if(!keys.length)continue;
+        const section=make('section','','uc-option-section');
+        section.append(make('h3',category.title,'uc-option-section-title'),make('p',category.help,'uc-option-section-help'));
+        const rows=make('div','','uc-option-section-rows');
+        for(const key of keys){
+          optionRow(rows,key,gateOptions[key]||orderNames[key]||key,availableOptions(key),Boolean(group.kind),firstOption);
+          firstOption=false;
+        }
+        section.append(rows);list.append(section);
       }
       parent.append(list);
     }
@@ -459,7 +635,88 @@
   }
 
   function draw(canvas,angle=side) {
-    visuals.draw(canvas,{shape:group.shape,state,side:angle,highlight});
+    visuals.draw(canvas,{shape:group.shape,family,state,side:angle,highlight,lintelMeasure,controlLabel:model.display(family,state,'control',state.control)});
+  }
+
+  const visualWhy={
+    painting_frame:'На модели выделена окрашенная рама. Точный оттенок нужно сверить с выбранным кодом RAL/DB и спецификацией.',
+    painting_profiles:'Цветом обведены профили встроенной калитки. Это отдельная покраска профиля, не изменение полотна.',
+    wicket:'Отдельная дверь встроена в выбранное полотно. Порог и доступность зависят от артикула и конструкции ворот.',
+    emergency:'На внутреннем виде показан механизм выхода и ручка выбранного типа. Это полезно для безопасного выхода при закрытых воротах.',
+    lock:'На створке показана механическая задвижка; она запирает полотно вручную.',
+    system_lock:'На модели отмечен усиленный запорный узел выбранной системы. Класс защиты относится к изделию из спецификации, а не к условной графике.',
+    lifting:'Внутри показан ручной подъёмный узел. Он помогает открывать ворота вручную.',
+    reduce:'Показана цепь редуктора для ручного подъёма тяжёлого полотна.',
+    unlock:'Снаружи показан узел разблокировки привода на случай отключения электропитания.',
+    panoramic_window:'Стеклянные панели занимают часть полотна; схема учитывает выбранное исполнение остекления.',
+    window:'Окна показаны выбранного габарита и в выбранном количестве. Их фактическое размещение проверяется по технической карте.',
+    grates:'В нижней части полотна показаны вентиляционные решётки.',
+    decorative:'На полотне показан выбранный декоративный мотив.',
+    handle:'На полотне показана двусторонняя ручка.',
+    wet_rooms:'Защитный комплект показан как метка комплектации: сам по себе он не меняет геометрию полотна.',
+    scratch_resistant:'Стойкое покрытие отмечено в перечне модели. Его эффект не искажает внешний вид ворот.',
+    tintedGlazing:'Стёкла затемнены или осветлены в соответствии с выбранным оттенком.',
+    glazing_1:'Показан одинарный слой остекления.',
+    glazing_3:'Показана многослойная конструкция остекления.',
+    circuit:'На модели выделен дополнительный уплотняющий контур.',
+    support_frame:'На створке показано усиление рамы диагональным профилем.',
+    holding_post:'У проёма показана дополнительная опорная стойка.',
+    split:'На полотне показан выбранный раскос.',
+    chambers:'У края проёма показан столб притвора.'
+  };
+  function readoutRows(){
+    const rows=[];
+    const width=Number(state.width),height=Number(state.height);
+    if(width>0&&height>0){
+      const scale=visuals.scaleFor(family,width,height);
+      const cssWidth=$('drawing').getBoundingClientRect().width||420;
+      const perCm=scale*10*cssWidth/840;
+      const change=scale*150*cssWidth/840;
+      const leafNote=family==='sectional'?` Для гаражных секционных ворот схема также учитывает размер полотна ${width+30} × ${height+15} мм: по технической документации ALUTECH оно шире проёма на 30 мм и выше на 15 мм.`:'';
+      const pixelNote=perCm<1?`Один сантиметр соответствует ${perCm.toFixed(2)} пикселя на текущем экране; увеличение на 15 см — примерно ${change.toFixed(1)} пикселя. Точное значение при этом сразу указано в размере.`:`Один сантиметр соответствует примерно ${perCm.toFixed(1)} пикселя; увеличение на 15 см — ${change.toFixed(1)} пикселя.`;
+      rows.push({key:'size',label:'Размер проёма',value:width+' × '+height+' мм',view:'outside',kind:'Пропорции сохранены',detail:`Для ширины и высоты используется одна постоянная шкала. ${pixelNote}${leafNote}`});
+    }
+    if(state.series){
+      const seriesName=model.display(family,state,'series',state.series);
+      const seriesFacts={trend:'Панель 40 мм и базовые комплектующие.',prestige:'Панель 45 мм, двойные EPDM-уплотнители и комплектующие из нержавеющей стали.',proTrend:'Промышленная серия; монтаж и ресурс зависят от проёма и режима работы.',proPlus:'Усиленное промышленное исполнение; состав сверяется с артикулом.',aluTrend:'Алюминиевые панорамные секции.',aluPro:'Алюминиевое панорамное исполнение.',aluTherm:'Панорамное исполнение с терморазрывом — по выбранной спецификации.',proFire:'Противопожарное исполнение по проекту и подтверждённому классу.',proFireMax:'Расширенное противопожарное исполнение по проектной документации.',turboFlex:'Скоростное полотно; скорость зависит от выбранного привода.',turboRoll:'Скоростное рулонное исполнение.'};
+      rows.push({key:'series',label:'Серия и конструкция',value:seriesName,view:'inside',kind:'Показано на модели',detail:seriesFacts[state.series]||whyFor('series',state.series,seriesName)});
+    }
+    if(state.panel){const name=model.display(family,state,'panel',state.panel);rows.push({key:'panel',label:'Полотно',value:name,view:'outside',kind:'Рельеф показан',detail:partMessages.panel});}
+    if(state.color){const code=String(state.colorCode||'').trim();const name=code?'RAL '+code:model.display(family,state,'color',state.color);const exact=Boolean(colors['RAL'+code.replace(/[^0-9]/g,'')]);rows.push({key:'color',label:'Цвет снаружи',value:name,view:'outside',kind:code&&!exact?'Код введён · цвет на схеме приблизительный':'Цветовой образец',detail:code&&!exact?'Введённый код RAL показан в подписи, но его оттенка нет в экранной палитре. Для точного совпадения сверяйте физический образец.':'Оттенок применён к полотну. Экран может отличаться от физического образца из-за цветопередачи.'});}
+    if(state.inside){const code=String(state.insideCode||'').trim();const name=code?'RAL '+code:model.display(family,state,'inside',state.inside);const exact=Boolean(colors['RAL'+code.replace(/[^0-9]/g,'')]);rows.push({key:'inside',label:'Цвет изнутри',value:name,view:'inside',kind:code&&!exact?'Код введён · цвет на схеме приблизительный':'Цветовой образец',detail:code&&!exact?'Введённый код RAL указан рядом с моделью, но оттенка нет в экранной палитре. Для точного совпадения сверяйте физический образец.':'Выберите «Изнутри», чтобы увидеть оттенок внутренней поверхности; цветопередача экрана может отличаться.'});}
+    if(state.mount){rows.push({key:'mount',label:group.shape==='rolling'?'Крепление':'Тип подъёма',value:model.display(family,state,'mount',state.mount),view:'mount',kind:'Траектория показана сбоку',detail:partMessages.mount});}
+    if(state.frame){rows.push({key:'frame',label:'Рама',value:model.display(family,state,'frame',state.frame),view:'outside',kind:'Сечение отмечено',detail:partMessages.frame});}
+    if(state.infill){rows.push({key:'infill',label:'Заполнение',value:model.display(family,state,'infill',state.infill),view:'outside',kind:'Материал показан',detail:whyFor('infill',state.infill,model.display(family,state,'infill',state.infill))});}
+    if(state.direction){rows.push({key:'direction',label:'Направление рисунка',value:model.display(family,state,'direction',state.direction),view:'outside',kind:'Показано на створке',detail:partMessages.direction});}
+    if(state.control){rows.push({key:'control',label:'Управление',value:model.display(family,state,'control',state.control),view:'inside',kind:state.control==='manual'?'Ручное управление':'Привод показан изнутри',detail:partMessages.control});}
+    if(state.box){rows.push({key:'box',label:'Короб',value:model.display(family,state,'box',state.box),view:'outside',kind:'Форма показана',detail:partMessages.box});}
+    if(state.boxColor){rows.push({key:'boxColor',label:'Цвет короба',value:model.display(family,state,'boxColor',state.boxColor),view:'outside',kind:'Цветовой образец',detail:'Оттенок применён к видимой крышке короба.'});}
+    if(state.remote){rows.push({key:'remote',label:'Пульт или выключатель',value:state.remote,view:'inside',kind:'Аксессуар комплектации',detail:whyFor('remote',state.remote,model.display(family,state,'remote',state.remote))});}
+    if(state.cycles){rows.push({key:'cycles',label:'Ресурс пружин',value:Number(state.cycles).toLocaleString('ru-RU')+' циклов',view:'inside',kind:'Технический параметр',detail:partMessages.cycles});}
+    for(const {key,value,meta} of visuals.optionEntries(family,state)){
+      const name=meta?.name||gateOptions[key]||model.entranceOptions[key]||key;
+      const detail=visualWhy[key]||whyFor(key,value,name)||`${name} добавлено в состав заказа. Подробности артикула указаны рядом с выбором.`;
+      const view=['emergency','lock','system_lock','lifting','reduce','wet_rooms','circuit','hangers'].includes(key)?'inside':'outside';
+      const shown=['wet_rooms','scratch_resistant'].includes(key)?'Опция отмечена в модели':`Изображено: ${name}`;
+      const optionCount=state[key+'Qty'];
+      rows.push({key,label:gateOptions[key]||model.entranceOptions[key]||'Дополнение',value:optionCount?name+' · '+optionCount+' шт.':name,view,kind:shown,detail});
+    }
+    if(Number(state.quantity)>1)rows.push({key:'quantity',label:'Количество комплектов',value:state.quantity+' шт.',view:'outside',kind:'Влияет на расчёт',detail:'Количество меняет итоговую стоимость. На схеме показан один комплект в выбранном размере.'});
+    return rows;
+  }
+  function visualReadout(){
+    const root=$('visual-readout');root.replaceChildren();root.hidden=false;
+    if(root.hidden)return;
+    const heading=make('div','','uc-visual-head');heading.append(make('strong','Изменения на модели'),make('span',side==='photo'?'Фото из каталога — похожий пример. Выберите пункт, чтобы увидеть вашу сборку на схеме.':'Нажмите на пункт, чтобы подсветить его на подходящем виде.'));root.append(heading);
+    const list=make('div','','uc-visual-list');
+    for(const row of readoutRows()){
+      const button=make('button','','uc-visual-row');button.type='button';button.dataset.visualPart=row.key;
+      const title=make('strong',row.label),value=make('span',row.value,'uc-visual-value'),kind=make('span',row.kind,'uc-visual-kind'),detail=make('small',row.detail);
+      button.append(title,value,kind,detail);
+      button.addEventListener('click',()=>{side=row.view;highlight=row.key;preview();$('visual-readout').querySelector('[data-visual-part="'+row.key+'"]')?.focus({preventScroll:true});});
+      list.append(button);
+    }
+    root.append(list);
   }
 
   function componentDetails() {
@@ -489,10 +746,16 @@
   }
 
   function preview() {
+    const visualSignature=JSON.stringify({family,side,highlight,state,lintelMeasure});
+    if(lastVisualSignature&&visualSignature!==lastVisualSignature){
+      const card=$('preview');card.classList.remove('is-changing');void card.offsetWidth;card.classList.add('is-changing');
+      window.clearTimeout(visualChangeTimer);visualChangeTimer=window.setTimeout(()=>card.classList.remove('is-changing'),420);
+    }
+    lastVisualSignature=visualSignature;
     const sample=ready?selected:seriesImage(state.series) || inventoryRows.find(item=>item.image);
-    if (side==='photo' && !sample?.image && !ready) side='outside';
+    if (side==='photo' && !sample?.image) side='outside';
     $('view').replaceChildren();
-    const entries=ready?[['photo','Фото модели']]:[['outside','Снаружи'],['inside','Изнутри'],['mount','Вид сбоку'],...(sample?.image?[['photo','Фото из каталога']]:[])];
+    const entries=[['outside','Схема снаружи'],['inside','Изнутри'],['mount','Вид сбоку'],...(sample?.image?[[ 'photo',ready?'Фото модели':'Фото похожей модели']]:[])];
     for (const [key,label] of entries) {
       const b=make('button',label);
       b.type='button';
@@ -506,10 +769,10 @@
       $('photo').src=sample.image;
       $('photo').alt=sample.name;
     }
-    const drawing=!ready&&!showingPhoto;
+    const drawing=!showingPhoto;
     $('drawing').hidden=!drawing;
-    const caption=showingPhoto ? (ready?sample.name:'Пример оборудования из каталога') : ready ? 'Фото уточняется' :
-      ({inside:'Вид изнутри',mount:'Схема монтажа сбоку',outside:'Вид снаружи'})[side]+' · '+(fullSize()?state.width+' × '+state.height+' мм':'укажите размеры')+' · схема';
+    const caption=showingPhoto ? (ready?sample.name+' · фото модели из каталога':'Фото похожей модели из каталога — не визуализация выбранной сборки') :
+      ({inside:'Вид изнутри',mount:'Схема монтажа сбоку',outside:'Вид снаружи'})[side]+' · '+(fullSize()?state.width+' × '+state.height+' мм':'укажите размеры')+' · схема по выбранным параметрам; точную монтажную спецификацию подтверждает замер';
     $('caption').textContent=caption;
     $('mini').hidden=ready;
     $('enlarge').hidden=!(showingPhoto||drawing);
@@ -519,8 +782,9 @@
       draw($('drawing'));
     }
     if (!ready && window.matchMedia('(max-width:740px)').matches) draw($('mini').querySelector('canvas'));
+    visualReadout();
   }
-  function update() {
+  function update(deferPreview=false) {
     const calc=quote();
     const partial=Boolean(calc?.pending.length);
     const unit=ready?selected?.price:calc?.price;
@@ -554,7 +818,7 @@
     $('contact').hidden=stage!==resolveMode().length-1;
     $('next').disabled=!allowedStage()||!quantityValid();
     [...$('steps').querySelectorAll('button')].forEach((button,index)=>{button.disabled=index>0&&!allowedStage();});
-    preview();
+    if(!deferPreview)preview();
     updateAdvisor();
   }
   function render() {
@@ -577,21 +841,60 @@
   function initAdvisor(){
     const shell=make('aside','','uc-advisor');
     const root=document.querySelector('.uc');
+    let transferContext=null;
+    try { transferContext=JSON.parse(sessionStorage.getItem('urbanlock:assistant-context')||'null'); } catch (_) {}
+    if (!transferContext || Date.now()-Number(transferContext.createdAt||0)>45*60*1000) transferContext=null;
+    let hasPageContext=Boolean(transferContext&&url.searchParams.get('context')==='1');
     const toggle=make('button','','uc-advisor-toggle');toggle.type='button';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','uc-advisor-panel');
-    toggle.setAttribute('aria-label','Открыть помощника подбора');toggle.dataset.tooltip='Помощь с выбором';toggle.title='Помощь с выбором';
+    toggle.setAttribute('aria-label','Открыть помощника подбора; перетащите, чтобы переместить');toggle.dataset.tooltip='Нажмите, чтобы открыть · перетащите, чтобы переместить';toggle.title='Нажмите, чтобы открыть; перетащите, чтобы переместить';
     const avatar=make('span','','uc-advisor-avatar');
     const people=[['#dfa47e','#57362d','#253e35'],['#9d694c','#1d1d1d','#354747']];
     const person=people[Math.floor(Math.random()*people.length)];
     avatar.innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#e3f0df"/><path d="M10 64c1-14 9-21 22-21s21 7 22 21" fill="${person[2]}"/><ellipse cx="32" cy="28" rx="15" ry="18" fill="${person[0]}"/><path d="M17 27c-2-14 5-21 16-21s17 8 15 22c-3-7-7-10-14-11-6 6-11 8-17 10" fill="${person[1]}"/><circle cx="27" cy="29" r="1.4" fill="#17231e"/><circle cx="38" cy="29" r="1.4" fill="#17231e"/><path d="M28 37q4 3 8 0" fill="none" stroke="#854d3e" stroke-width="1.5" stroke-linecap="round"/></svg>`;
     toggle.append(avatar,make('span','Помощник подбора','uc-advisor-toggle-copy'),make('span','⌃','uc-advisor-chevron'));
     const panel=make('section','','uc-advisor-panel');panel.id='uc-advisor-panel';panel.hidden=true;panel.setAttribute('aria-label','Помощник подбора оборудования');
-    const head=make('header','','uc-advisor-head');head.append(avatar.cloneNode(true));
+    const head=make('header','','uc-advisor-head');head.title='Перетащите помощника в удобное место';head.setAttribute('aria-label','Перетащите помощника за верхнюю полоску');head.append(avatar.cloneNode(true));
     const labels=make('div'),subtitle=make('span');
     labels.append(make('strong','Помощник URBANLOCK'),subtitle);head.append(labels);
     const close=make('button','Свернуть','uc-advisor-close');close.type='button';close.setAttribute('aria-label','Свернуть помощника подбора');head.append(close);panel.append(head);
+    let contextCard=null;
+    if (hasPageContext) {
+      panel.classList.add('has-context');
+      contextCard=make('div','','uc-advisor-context');
+      if (transferContext.image) {
+        const image=make('img');image.src=transferContext.image;image.alt='';image.loading='lazy';contextCard.append(image);
+      }
+      const copy=make('div','','uc-advisor-context-copy');
+      copy.append(make('span','Вы смотрите','uc-advisor-context-label'));
+      copy.append(make('strong',transferContext.title||'Выбранное оборудование'));
+      if (transferContext.description) copy.append(make('small',transferContext.description));
+      contextCard.append(copy);
+      const clear=make('button','×','uc-advisor-context-clear');clear.type='button';clear.setAttribute('aria-label','Убрать выбранный товар из контекста');clear.title='Убрать выбранный товар';
+      clear.addEventListener('click',()=>{
+        transferContext=null;
+        hasPageContext=false;
+        try { sessionStorage.removeItem('urbanlock:assistant-context'); } catch (_) {}
+        contextCard.remove();contextCard=null;panel.classList.remove('has-context');
+        say('Контекст товара убран. Я продолжу подбор по вашим пожеланиям.');
+      });
+      contextCard.append(clear);panel.append(contextCard);
+    }
     const log=make('div','','uc-advisor-log');log.setAttribute('aria-live','off');
     const status=make('span','','uc-advisor-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.setAttribute('aria-atomic','true');
-    const hello='Здравствуйте! Подберу ворота или шлагбаум под место и задачу. Напишите, например: «в гараж», «на проезд» или «для ЖК» — можно своими словами, даже с опечатками.';
+    function contextualGreeting(){
+      const title=transferContext.title||'оборудование';
+      const lower=title.toLowerCase();
+      if(family==='sectional'&&/prestige/.test(lower)){
+        return 'Вижу выбранную модель Prestige. У серии панель 45 мм, двойные EPDM-уплотнители и комплектующие из нержавеющей стали. Сначала проверим проём: какая ширина и высота, и сколько места сверху? Затем подберу подъём и привод.';
+      }
+      if(family==='sectional'&&/trend/.test(lower)){
+        return 'Вижу выбранную модель Trend с панелью 40 мм. Проверим, подойдёт ли она вашему гаражу: какая ширина и высота проёма, и сколько места остаётся сверху? После этого подберу схему подъёма и привод.';
+      }
+      const shortTitle=title.length>90?title.slice(0,87)+'…':title;
+      return 'Вижу ваш выбор: «'+shortTitle+'». Сначала проверим размеры проёма и место для монтажа, затем подберу управление и нужные опции. Где будут стоять ворота и что важнее: тепло, частое открывание, автоматика или цена?';
+    }
+    const hello=hasPageContext ? contextualGreeting() :
+      'Здравствуйте! Подберу ворота или шлагбаум под место и задачу. Напишите, например: «в гараж», «на проезд» или «для ЖК» — можно своими словами, даже с опечатками.';
     let greeted=false;
     const replies=make('div','','uc-advisor-replies');replies.id='uc-advisor-replies';
     const composer=make('form','','uc-advisor-composer');
@@ -599,17 +902,145 @@
     input.setAttribute('aria-label','Напишите вопрос помощнику');
     const send=make('button','Отправить');send.type='submit';send.setAttribute('aria-label','Отправить вопрос');
     composer.append(input,send);panel.append(log,status,replies,composer);
+    const resizeHandle=make('button','','uc-advisor-resize-handle');resizeHandle.type='button';resizeHandle.setAttribute('aria-label','Изменить размер чата; стрелки меняют ширину и высоту');resizeHandle.title='Потяните за угол, чтобы изменить размер';panel.append(resizeHandle);
     shell.append(panel,toggle);document.body.append(shell);
+    const positionKey='urbanlock:advisor-position';
+    const sizeKey='urbanlock:advisor-size';
+    let dragState=null,dragFrame=0,suppressToggleClick=false,resizeState=null,resizeFrame=0;
+    const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+    function applyPanelSize(width,height){
+      const minWidth=Math.min(280,Math.max(220,window.innerWidth-16));
+      const maxWidth=Math.max(minWidth,Math.min(600,window.innerWidth-16));
+      const minHeight=Math.min(300,Math.max(220,window.innerHeight-16));
+      const maxHeight=Math.max(minHeight,Math.min(780,window.innerHeight-16));
+      panel.style.width=clamp(width,minWidth,maxWidth)+'px';
+      panel.style.height=clamp(height,minHeight,maxHeight)+'px';
+    }
+    function savePanelSize(){
+      const bounds=panel.getBoundingClientRect();
+      try{localStorage.setItem(sizeKey,JSON.stringify({width:Math.round(bounds.width),height:Math.round(bounds.height)}));}catch(_){}
+    }
+    try{
+      const saved=JSON.parse(localStorage.getItem(sizeKey)||'null');
+      if(Number.isFinite(saved?.width)&&Number.isFinite(saved?.height))applyPanelSize(saved.width,saved.height);
+    }catch(_){}
+    function setShellPosition(left,top){
+      const bounds=shell.getBoundingClientRect();
+      shell.style.right='auto';shell.style.bottom='auto';
+      shell.style.left=clamp(left,8,Math.max(8,window.innerWidth-bounds.width-8))+'px';
+      shell.style.top=clamp(top,8,Math.max(8,window.innerHeight-bounds.height-8))+'px';
+    }
+    function saveShellPosition(){
+      const bounds=shell.getBoundingClientRect();
+      try{localStorage.setItem(positionKey,JSON.stringify({left:Math.round(bounds.left),top:Math.round(bounds.top)}));}catch(_){}
+    }
+    try{
+      const saved=JSON.parse(localStorage.getItem(positionKey)||'null');
+      if(Number.isFinite(saved?.left)&&Number.isFinite(saved?.top)){
+        shell.style.right='auto';shell.style.bottom='auto';shell.style.left=saved.left+'px';shell.style.top=saved.top+'px';
+      }
+    }catch(_){}
+    function endResize(event){
+      if(!resizeState)return;
+      if(resizeFrame)window.cancelAnimationFrame(resizeFrame);
+      resizeFrame=0;
+      applyPanelSize(resizeState.nextWidth,resizeState.nextHeight);
+      if(resizeHandle.hasPointerCapture?.(event.pointerId))resizeHandle.releasePointerCapture(event.pointerId);
+      panel.classList.remove('uc-advisor-resizing');
+      document.documentElement.style.userSelect='';
+      resizeState=null;
+      savePanelSize();
+      const bounds=shell.getBoundingClientRect();setShellPosition(bounds.left,bounds.top);saveShellPosition();
+    }
+    resizeHandle.addEventListener('pointerdown',event=>{
+      if(event.button!==0)return;
+      event.preventDefault();event.stopPropagation();
+      const panelBounds=panel.getBoundingClientRect(),shellBounds=shell.getBoundingClientRect();
+      shell.style.right='auto';shell.style.bottom='auto';shell.style.left=shellBounds.left+'px';shell.style.top=shellBounds.top+'px';
+      resizeState={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,width:panelBounds.width,height:panelBounds.height,nextWidth:panelBounds.width,nextHeight:panelBounds.height};
+      try{resizeHandle.setPointerCapture(event.pointerId);}catch(_){}
+    });
+    resizeHandle.addEventListener('pointermove',event=>{
+      if(!resizeState||resizeState.pointerId!==event.pointerId)return;
+      resizeState.nextWidth=resizeState.width+(event.clientX-resizeState.startX);
+      resizeState.nextHeight=resizeState.height+(event.clientY-resizeState.startY);
+      event.preventDefault();panel.classList.add('uc-advisor-resizing');document.documentElement.style.userSelect='none';
+      if(!resizeFrame)resizeFrame=window.requestAnimationFrame(()=>{resizeFrame=0;if(resizeState)applyPanelSize(resizeState.nextWidth,resizeState.nextHeight);});
+    });
+    resizeHandle.addEventListener('pointerup',endResize);
+    resizeHandle.addEventListener('pointercancel',endResize);
+    resizeHandle.addEventListener('keydown',event=>{
+      const bounds=panel.getBoundingClientRect(),step=24;
+      let width=bounds.width,height=bounds.height;
+      if(event.key==='ArrowLeft')width-=step;
+      else if(event.key==='ArrowRight')width+=step;
+      else if(event.key==='ArrowUp')height+=step;
+      else if(event.key==='ArrowDown')height-=step;
+      else return;
+      event.preventDefault();applyPanelSize(width,height);savePanelSize();
+      const shellBounds=shell.getBoundingClientRect();setShellPosition(shellBounds.left,shellBounds.top);saveShellPosition();
+    });
+    function endDrag(event){
+      if(!dragState)return;
+      const captureTarget=dragState.captureTarget;
+      if(dragFrame)window.cancelAnimationFrame(dragFrame);
+      dragFrame=0;
+      if(dragState.moved){
+        setShellPosition(dragState.nextLeft,dragState.nextTop);
+        saveShellPosition();
+      }
+      if(captureTarget.hasPointerCapture?.(event.pointerId))captureTarget.releasePointerCapture(event.pointerId);
+      if(captureTarget===toggle&&dragState.moved){
+        suppressToggleClick=true;
+        window.setTimeout(()=>{suppressToggleClick=false;},0);
+      }
+      panel.classList.remove('uc-advisor-moving');shell.classList.remove('uc-advisor-moving');
+      document.documentElement.style.userSelect='';
+      dragState=null;
+    }
+    function beginDrag(event,captureTarget){
+      if(event.button!==0)return;
+      if(captureTarget===panel&&event.target.closest('button,a,input,textarea,select,summary,.uc-advisor-log,.uc-advisor-composer,.uc-advisor-bubble,.uc-advisor-resize-handle'))return;
+      if(captureTarget===panel&&event.pointerType==='touch'&&!event.target.closest('.uc-advisor-head'))return;
+      const bounds=shell.getBoundingClientRect();
+      dragState={captureTarget,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,left:bounds.left,top:bounds.top,nextLeft:bounds.left,nextTop:bounds.top,moved:false};
+      try{captureTarget.setPointerCapture(event.pointerId);}catch(_){}
+    }
+    function moveDrag(event){
+      if(!dragState||dragState.pointerId!==event.pointerId)return;
+      const dx=event.clientX-dragState.startX,dy=event.clientY-dragState.startY;
+      if(!dragState.moved&&Math.hypot(dx,dy)<5)return;
+      dragState.moved=true;
+      dragState.nextLeft=dragState.left+dx;dragState.nextTop=dragState.top+dy;
+      event.preventDefault();
+      panel.classList.add('uc-advisor-moving');shell.classList.add('uc-advisor-moving');
+      document.documentElement.style.userSelect='none';
+      if(!dragFrame)dragFrame=window.requestAnimationFrame(()=>{dragFrame=0;if(dragState)setShellPosition(dragState.nextLeft,dragState.nextTop);});
+    }
+    for(const target of [panel,toggle]){
+      target.addEventListener('pointerdown',event=>beginDrag(event,target));
+      target.addEventListener('pointermove',moveDrag);
+      target.addEventListener('pointerup',endDrag);
+      target.addEventListener('pointercancel',endDrag);
+    }
+    window.addEventListener('resize',()=>{
+      if(!shell.style.left)return;
+      const bounds=shell.getBoundingClientRect();setShellPosition(bounds.left,bounds.top);saveShellPosition();
+    });
     function setOpen(open){
       panel.hidden=!open;
       root?.classList.toggle('uc-advisor-open',open);
       toggle.setAttribute('aria-expanded',String(open));
       if(open){
+        if(shell.style.left)window.requestAnimationFrame(()=>{const bounds=shell.getBoundingClientRect();setShellPosition(bounds.left,bounds.top);});
         if(!greeted){greeted=true;say(hello);actions();}
         input.focus();
       }else toggle.focus();
     }
-    toggle.addEventListener('click',()=>setOpen(panel.hidden));
+    toggle.addEventListener('click',event=>{
+      if(suppressToggleClick){event.preventDefault();event.stopImmediatePropagation();return;}
+      setOpen(panel.hidden);
+    });
     close.addEventListener('click',()=>setOpen(false));
     panel.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();setOpen(false);}});
     const typingQueue=[];
@@ -667,7 +1098,14 @@
       subtitle.textContent=group.label+' · шаг: '+(resolveMode()[stage]||'подбор');
       replies.classList.toggle('is-typing',typingActive);
       replies.replaceChildren();
+      const instructionGroups={sectional:'garazhnye',industrial:'promyshlennye',panoramic:'panoramnye',sliding:'otkatnye',swing:'raspashnye',rolling:'rolletnye-vorota',fire:'vorota-profire',fast:'vorota-turboflex',boom:'asb6000',accessories:'aksessuary'};
+      if(hasPageContext&&!actionSpecs.some(action=>action.label==='Инструкции для этой группы')){
+        const target=instructionGroups[family]||'garazhnye';
+        addAction('Инструкции для этой группы','instructions.html?category='+encodeURIComponent(target));
+      }
+      const contextOptions=hasPageContext?['Подойдёт ли эта модель моему проёму?','Что измерить для этих ворот?','Как подобрать привод?']:[];
       const options=[
+        ...contextOptions,
         'Подберите ворота в гараж',
         'Нужен въезд на участок',
         'Ворота или шлагбаум для ЖК',
@@ -1052,6 +1490,12 @@
       }
       if(acceptScenarioReply(raw))return;
       const hits=URBAN_ADVISOR_ENGINE.classify(text);
+      const selectedReference=hasPageContext&&/(?:\bэти\b|\bэтот\b|\bэта\b|\bэто\b|\bвыбранн\w*\b|\bтакие\b|\bэту модель\b|\bэтот вариант\b|\bподойд.{0,18}(?:она|он|они|мне|про[её]м))/i.test(text);
+      const specificContextTopics=hits.filter(hit=>!['offtopic','incomplete','followup','family','place','recommend','greeting'].includes(hit));
+      if(selectedReference&&!specificContextTopics.length){
+        say(contextualGreeting());
+        actions();return;
+      }
       if(hits.includes('offtopic')){
         unresolvedTurns++;
         const redirect=[
@@ -1200,10 +1644,14 @@
       input.focus();
     });
     shell.update=actions;actions();
+    if (url.searchParams.get('openAssistant')==='1') window.setTimeout(()=>setOpen(true),0);
   }
   function updateAdvisor(){document.querySelector('.uc-advisor')?.update?.();}
   function go(index) {
     stage=Math.max(0,Math.min(index,resolveMode().length-1));
+    const title=resolveMode()[stage];
+    if(title==='Монтаж'){side='mount';highlight='mount';}
+    else if(title==='Управление'){side='inside';highlight='control';}
     render();
     $('stage').focus({preventScroll:true});
     if (window.matchMedia('(max-width: 740px)').matches) $('stage').scrollIntoView({block:'start'});
